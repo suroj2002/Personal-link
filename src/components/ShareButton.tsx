@@ -1,0 +1,141 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Check, Copy, Share2, X } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+
+interface ShareButtonProps {
+  siteUrl: string;
+  name: string;
+  role: string;
+}
+
+/**
+ * "Ulashish" tugmasi:
+ *  1) bosilganda sahifa havolasini buferga nusxalaydi;
+ *  2) QR-kod ko'rsatilgan kichik modal oynani ochadi.
+ */
+export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
+  const [open, setOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [url, setUrl] = useState(siteUrl);
+
+  // Haqiqiy joriy manzilni olish (localhost yoki deploy domeni)
+  useEffect(() => {
+    setUrl(window.location.origin + window.location.pathname);
+  }, []);
+
+  /** Havolani buferga nusxalash (eski brauzerlar uchun zaxira usul bilan) */
+  const copyLink = useCallback(async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const input = document.createElement("textarea");
+      input.value = url;
+      document.body.appendChild(input);
+      input.select();
+      document.execCommand("copy");
+      input.remove();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [url]);
+
+  const handleOpen = () => {
+    setOpen(true);
+    void copyLink();
+  };
+
+  // Modal ochiq bo'lsa: Esc bilan yopish va fon aylanishini bloklash
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  /** Mobil qurilmalarda tizimning o'z "Share" menyusi */
+  const nativeShare = async () => {
+    try {
+      await navigator.share({ title: name, text: role, url });
+    } catch {
+      /* foydalanuvchi bekor qildi */
+    }
+  };
+
+  const canNativeShare = typeof navigator !== "undefined" && "share" in navigator;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={handleOpen}
+        className="flex h-10 items-center gap-2 rounded-full border border-border bg-card/80 px-4 text-sm font-medium text-foreground backdrop-blur transition-all duration-200 hover:border-border-hover active:scale-95"
+      >
+        <Share2 className="size-4" aria-hidden="true" />
+        Ulashish
+      </button>
+
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center animate-fade-up"
+          onClick={() => setOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="share-title"
+        >
+          <div
+            className="relative w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Yopish"
+              className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-card-hover hover:text-foreground"
+            >
+              <X className="size-4" />
+            </button>
+
+            <h2 id="share-title" className="text-lg font-semibold">
+              Sahifani ulashish
+            </h2>
+            <p className="mt-1 text-sm text-muted">QR-kodni skanerlang yoki havolani nusxalang.</p>
+
+            {/* QR-kod — oq fonda, har ikkala mavzuda ham o'qilishi uchun */}
+            <div className="mx-auto mt-5 w-fit rounded-2xl bg-white p-4">
+              <QRCodeSVG value={url} size={180} level="M" marginSize={0} />
+            </div>
+
+            {/* Havola + nusxalash */}
+            <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-background p-1.5 pl-3">
+              <span className="flex-1 truncate text-sm text-muted">{url.replace(/^https?:\/\//, "")}</span>
+              <button
+                type="button"
+                onClick={copyLink}
+                className="flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-transform active:scale-95"
+              >
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+                {copied ? "Nusxalandi" : "Nusxalash"}
+              </button>
+            </div>
+
+            {canNativeShare && (
+              <button
+                type="button"
+                onClick={nativeShare}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all hover:bg-card-hover active:scale-[0.98]"
+              >
+                <Share2 className="size-4" /> Boshqa ilovalar orqali
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

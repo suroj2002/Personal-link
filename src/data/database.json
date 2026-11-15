@@ -1,0 +1,114 @@
+{
+  "profile": {
+    "name": "Suroj Developer",
+    "role": "Full-stack & Automation Engineer",
+    "bio": "Python, n8n va Next.js yordamida biznes jarayonlarini avtomatlashtiraman, Telegram botlar va zamonaviy veb-ilovalar yarataman.",
+    "location": "Toshkent, O'zbekiston",
+    "avatar": "/avatar.svg",
+    "available": true,
+    "statusText": "Buyurtmalar uchun ochiq",
+    "siteUrl": "https://suroj.dev",
+    "techStack": [
+      "Python",
+      "n8n",
+      "Next.js",
+      "TypeScript",
+      "Docker",
+      "PostgreSQL",
+      "Tailwind CSS"
+    ],
+    "contact": {
+      "label": "Telegram orqali bog'lanish",
+      "description": "Loyiha bo'yicha tezkor muhokama — odatda 1 soat ichida javob beraman",
+      "url": "https://t.me/surojg25"
+    }
+  },
+  "socials": [
+    {
+      "id": "s-github",
+      "platform": "github",
+      "url": "https://github.com/suroj2002"
+    },
+    {
+      "id": "s-telegram",
+      "platform": "telegram",
+      "url": "https://t.me/suroj2002"
+    },
+    {
+      "id": "s-linkedin",
+      "platform": "linkedin",
+      "url": "https://linkedin.com/in/suroj2002"
+    },
+    {
+      "id": "s-email",
+      "platform": "email",
+      "url": "mailto:hello@suroj.dev"
+    }
+  ],
+  "marketplaces": [
+    {
+      "id": "m-kwork",
+      "platform": "kwork",
+      "description": "Tayyor xizmatlar paketlari va mijozlar sharhlari",
+      "url": "https://kwork.ru/user/suroj2002"
+    },
+    {
+      "id": "m-habr",
+      "platform": "habr",
+      "description": "Frilans portfoliosi va reytinglar",
+      "url": "https://freelance.habr.com/freelancers/suroj2002"
+    }
+  ],
+  "projects": [
+    {
+      "id": "p-bots",
+      "title": "Telegram botlar",
+      "description": "Python (aiogram) asosida savdo, qo'llab-quvvatlash va CRM bilan integratsiyalashgan aqlli botlar. Ma'lumotlar PostgreSQL'da, ishga tushirish Docker orqali.",
+      "tags": [
+        "Python",
+        "aiogram",
+        "PostgreSQL",
+        "Docker"
+      ],
+      "theme": "blue",
+      "projectUrl": "https://github.com/suroj2002"
+    },
+    {
+      "id": "p-automation",
+      "title": "Biznes avtomatlashtirish",
+      "description": "n8n workflow'lari orqali sayt, Telegram, Google Sheets va CRM o'rtasida lidlar hamda hisobotlarni avtomatik yo'naltirish.",
+      "tags": [
+        "n8n",
+        "Webhooks",
+        "Google API",
+        "Docker"
+      ],
+      "theme": "green",
+      "projectUrl": ""
+    },
+    {
+      "id": "p-web",
+      "title": "Zamonaviy veb-saytlar",
+      "description": "Next.js va Tailwind CSS yordamida tezkor, SEO-optimallashgan landing va korporativ saytlar.",
+      "tags": [
+        "Next.js",
+        "TypeScript",
+        "Tailwind"
+      ],
+      "theme": "purple",
+      "projectUrl": ""
+    },
+    {
+      "id": "p-parsing",
+      "title": "Ma'lumot yig'ish (parsing)",
+      "description": "Marketpleys va saytlardan narx hamda mahsulotlarni yig'ib, Excel yoki Telegram'ga hisobot yuboruvchi servislar.",
+      "tags": [
+        "Python",
+        "Playwright",
+        "n8n"
+      ],
+      "theme": "orange",
+      "projectUrl": ""
+    }
+  ]
+}
