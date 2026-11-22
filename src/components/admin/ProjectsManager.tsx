@@ -38,14 +38,19 @@ interface ShowcaseDraft {
   description: LocalizedText;
   tagsText: string;
   liveUrl: string;
-  slideHtml: string;
-  fileName: string;
+  slideHtml: LocalizedText;
+  embedUrl: LocalizedText;
+  fileNames: LocalizedText;
 }
 
 const emptyText = (): LocalizedText => ({ uz: "", ru: "", en: "" });
 
 const inputCls =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-sky-500";
+
+function hasSlideForLang(item: ShowcaseItem, lang: Locale): boolean {
+  return Boolean(item.slideHtml?.[lang]?.trim() || item.embedUrl?.[lang]?.trim());
+}
 
 export default function ProjectsManager({
   projects,
@@ -132,13 +137,16 @@ export default function ProjectsManager({
       description: emptyText(),
       tagsText: "",
       liveUrl: "",
-      slideHtml: "",
-      fileName: "",
+      slideHtml: emptyText(),
+      embedUrl: emptyText(),
+      fileNames: emptyText(),
     });
   };
 
   const openEditShowcase = (p: ProjectItem, item: ShowcaseItem) => {
     setShowcaseLang(locale);
+    const slideHtml = item.slideHtml ? { ...item.slideHtml } : emptyText();
+    const embedUrl = item.embedUrl ? { ...item.embedUrl } : emptyText();
     setShowcaseDraft({
       id: item.id,
       categoryId: p.id,
@@ -147,8 +155,13 @@ export default function ProjectsManager({
       description: { ...item.description },
       tagsText: item.tags.join(", "),
       liveUrl: item.liveUrl ?? "",
-      slideHtml: item.slideHtml ?? "",
-      fileName: item.embedUrl ? t.existingStaticSlide : "",
+      slideHtml,
+      embedUrl,
+      fileNames: {
+        uz: slideHtml.uz ? t.slideLoadedStatus : embedUrl.uz ? t.existingStaticSlide : "",
+        ru: slideHtml.ru ? t.slideLoadedStatus : embedUrl.ru ? t.existingStaticSlide : "",
+        en: slideHtml.en ? t.slideLoadedStatus : embedUrl.en ? t.existingStaticSlide : "",
+      },
     });
   };
 
@@ -156,7 +169,24 @@ export default function ProjectsManager({
     const file = e.target.files?.[0];
     if (!file || !showcaseDraft) return;
     const text = await file.text();
-    setShowcaseDraft({ ...showcaseDraft, slideHtml: text, fileName: file.name });
+    const lang = showcaseLang;
+    setShowcaseDraft({
+      ...showcaseDraft,
+      slideHtml: { ...showcaseDraft.slideHtml, [lang]: text },
+      embedUrl: { ...showcaseDraft.embedUrl, [lang]: "" },
+      fileNames: { ...showcaseDraft.fileNames, [lang]: file.name },
+    });
+    e.target.value = "";
+  };
+
+  const clearSlideForLang = (lang: Locale) => {
+    if (!showcaseDraft) return;
+    setShowcaseDraft({
+      ...showcaseDraft,
+      slideHtml: { ...showcaseDraft.slideHtml, [lang]: "" },
+      embedUrl: { ...showcaseDraft.embedUrl, [lang]: "" },
+      fileNames: { ...showcaseDraft.fileNames, [lang]: "" },
+    });
   };
 
   const handleSaveShowcase = (e: React.FormEvent) => {
@@ -173,6 +203,7 @@ export default function ProjectsManager({
         description: showcaseDraft.description,
         tags,
         slideHtml: showcaseDraft.slideHtml,
+        embedUrl: showcaseDraft.embedUrl,
         liveUrl: showcaseDraft.liveUrl,
       });
       if (res.ok && res.db) {
@@ -195,6 +226,13 @@ export default function ProjectsManager({
       }
     });
   };
+
+  const currentLangHasSlide = showcaseDraft
+    ? Boolean(
+        showcaseDraft.slideHtml[showcaseLang].trim() ||
+          showcaseDraft.embedUrl[showcaseLang].trim(),
+      )
+    : false;
 
   return (
     <div className="space-y-6">
@@ -356,7 +394,7 @@ export default function ProjectsManager({
         </form>
       )}
 
-      {/* Slayd / Loyiha yuklash va tahrirlash formasi (3 tilda) */}
+      {/* Slayd / Loyiha yuklash va tahrirlash formasi (har bir til uchun alohida slayd bilan) */}
       {showcaseDraft && (
         <form
           onSubmit={handleSaveShowcase}
@@ -373,9 +411,21 @@ export default function ProjectsManager({
                 value={showcaseLang}
                 onChange={setShowcaseLang}
                 filled={{
-                  uz: Boolean(showcaseDraft.title.uz.trim()),
-                  ru: Boolean(showcaseDraft.title.ru.trim()),
-                  en: Boolean(showcaseDraft.title.en.trim()),
+                  uz: Boolean(
+                    showcaseDraft.title.uz.trim() ||
+                      showcaseDraft.slideHtml.uz.trim() ||
+                      showcaseDraft.embedUrl.uz.trim(),
+                  ),
+                  ru: Boolean(
+                    showcaseDraft.title.ru.trim() ||
+                      showcaseDraft.slideHtml.ru.trim() ||
+                      showcaseDraft.embedUrl.ru.trim(),
+                  ),
+                  en: Boolean(
+                    showcaseDraft.title.en.trim() ||
+                      showcaseDraft.slideHtml.en.trim() ||
+                      showcaseDraft.embedUrl.en.trim(),
+                  ),
                 }}
               />
               <button
@@ -448,28 +498,86 @@ export default function ProjectsManager({
               />
             </div>
 
-            <div className="sm:col-span-2 space-y-2">
-              <label className="block text-xs font-medium text-muted">{t.slideFileLabel}</label>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 py-2.5 text-xs font-medium hover:border-sky-500">
-                <Upload className="size-4 text-sky-500" />
-                <span>
-                  {showcaseDraft.fileName
-                    ? `${t.slideFileUploaded} ${showcaseDraft.fileName}`
-                    : t.slideFileChoose}
-                </span>
-                <input
-                  type="file"
-                  accept=".html,.htm,text/html"
-                  onChange={handleSlideFile}
-                  className="hidden"
-                />
-              </label>
+            {/* Tanlangan til uchun alohida HTML slayd yuklash */}
+            <div className="sm:col-span-2 space-y-2 rounded-2xl border border-border/80 bg-background/40 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="block text-xs font-medium text-muted">
+                  {t.slideFileLabel} ({showcaseLang.toUpperCase()})
+                </label>
+
+                <div className="flex items-center gap-1">
+                  {LOCALES.map((l) => {
+                    const has = Boolean(
+                      showcaseDraft.slideHtml[l.id].trim() ||
+                        showcaseDraft.embedUrl[l.id].trim(),
+                    );
+                    return (
+                      <button
+                        key={l.id}
+                        type="button"
+                        onClick={() => setShowcaseLang(l.id)}
+                        className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                          has
+                            ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                            : "bg-card text-muted/60"
+                        } ${showcaseLang === l.id ? "ring-1 ring-sky-500" : ""}`}
+                      >
+                        {l.short} {has ? "✓" : "—"}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 py-2.5 text-xs font-medium hover:border-sky-500">
+                  <Upload className="size-4 text-sky-500" />
+                  <span>
+                    {showcaseDraft.fileNames[showcaseLang]
+                      ? `${t.slideFileUploaded} ${showcaseDraft.fileNames[showcaseLang]}`
+                      : `${t.slideFileChoose} (${showcaseLang.toUpperCase()})`}
+                  </span>
+                  <input
+                    type="file"
+                    accept=".html,.htm,text/html"
+                    onChange={handleSlideFile}
+                    className="hidden"
+                  />
+                </label>
+
+                {currentLangHasSlide && (
+                  <button
+                    type="button"
+                    onClick={() => clearSlideForLang(showcaseLang)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-500/20 dark:text-red-400"
+                  >
+                    <Trash2 className="size-3.5" />
+                    {t.slideClearBtn}
+                  </button>
+                )}
+              </div>
+
               <textarea
                 rows={4}
-                value={showcaseDraft.slideHtml}
-                onChange={(e) => setShowcaseDraft({ ...showcaseDraft, slideHtml: e.target.value })}
+                value={showcaseDraft.slideHtml[showcaseLang]}
+                onChange={(e) =>
+                  setShowcaseDraft({
+                    ...showcaseDraft,
+                    slideHtml: {
+                      ...showcaseDraft.slideHtml,
+                      [showcaseLang]: e.target.value,
+                    },
+                    embedUrl: e.target.value.trim()
+                      ? { ...showcaseDraft.embedUrl, [showcaseLang]: "" }
+                      : showcaseDraft.embedUrl,
+                  })
+                }
                 placeholder={
-                  showcaseDraft.id ? t.slideHtmlPlaceholderEdit : t.slideHtmlPlaceholderNew
+                  showcaseDraft.embedUrl[showcaseLang]
+                    ? `${t.existingStaticSlide}: ${showcaseDraft.embedUrl[showcaseLang]}`
+                    : showcaseDraft.id
+                      ? t.slideHtmlPlaceholderEdit
+                      : t.slideHtmlPlaceholderNew
                 }
                 className={`${inputCls} font-mono text-xs`}
               />
@@ -608,10 +716,26 @@ export default function ProjectsManager({
                             key={item.id}
                             className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5"
                           >
-                            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium">
-                              <FileCode2 className="size-3.5 shrink-0 text-sky-500" />
-                              <span className="truncate">{itemTitle}</span>
-                            </span>
+                            <div className="min-w-0 flex-1">
+                              <span className="inline-flex max-w-full items-center gap-1.5 truncate font-medium">
+                                <FileCode2 className="size-3.5 shrink-0 text-sky-500" />
+                                <span className="truncate">{itemTitle}</span>
+                              </span>
+                              <div className="mt-0.5 flex gap-1">
+                                {LOCALES.map((l) => (
+                                  <span
+                                    key={l.id}
+                                    className={`rounded px-1 text-[9px] font-semibold ${
+                                      hasSlideForLang(item, l.id)
+                                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                                        : "text-muted/40"
+                                    }`}
+                                  >
+                                    {l.short}
+                                  </span>
+                                ))}
+                              </div>
+                            </div>
                             <div className="flex shrink-0 items-center gap-1">
                               <button
                                 type="button"

@@ -1,6 +1,6 @@
 import fsSync, { promises as fs } from "fs";
 import path from "path";
-import { normalizeText, type TextValue } from "./i18n";
+import { normalizeText, type LocalizedText, type TextValue } from "./i18n";
 import type { Database } from "./types";
 
 /**
@@ -24,8 +24,8 @@ interface RawShowcaseItem {
   title: TextValue;
   description: TextValue;
   tags: string[];
-  slideHtml?: string;
-  embedUrl?: string;
+  slideHtml?: TextValue;
+  embedUrl?: TextValue;
   liveUrl?: string;
 }
 
@@ -64,6 +64,10 @@ interface RawDatabase {
   }[];
 }
 
+function hasAnyLocalized(val: LocalizedText): boolean {
+  return Boolean(val.uz || val.ru || val.en);
+}
+
 /** Eski bir tilli yoki qisman tarjima qilingan bazani { uz, ru, en } formatiga keltiradi */
 function normalizeDatabase(raw: RawDatabase): Database {
   return {
@@ -88,11 +92,19 @@ function normalizeDatabase(raw: RawDatabase): Database {
       ...p,
       title: normalizeText(p.title),
       description: normalizeText(p.description),
-      showcaseItems: (p.showcaseItems ?? []).map((s) => ({
-        ...s,
-        title: normalizeText(s.title),
-        description: normalizeText(s.description),
-      })),
+      showcaseItems: (p.showcaseItems ?? []).map((s) => {
+        const slideHtml = s.slideHtml ? normalizeText(s.slideHtml) : undefined;
+        const embedUrl = s.embedUrl ? normalizeText(s.embedUrl) : undefined;
+        return {
+          id: s.id,
+          title: normalizeText(s.title),
+          description: normalizeText(s.description),
+          tags: s.tags ?? [],
+          ...(slideHtml && hasAnyLocalized(slideHtml) ? { slideHtml } : {}),
+          ...(embedUrl && hasAnyLocalized(embedUrl) ? { embedUrl } : {}),
+          ...(s.liveUrl ? { liveUrl: s.liveUrl } : {}),
+        };
+      }),
     })),
   };
 }

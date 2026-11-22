@@ -53,6 +53,32 @@ export function sanitizeLocalized(value: TextValue | undefined, fallbackUz = "")
   };
 }
 
+export type ResolvedSlide =
+  | { kind: "html"; html: string; slideLocale: Locale }
+  | { kind: "url"; url: string; slideLocale: Locale };
+
+/**
+ * Tanlangan tilga mos slaydni qaytaradi:
+ * avval joriy tilning slideHtml / embedUrl ini qidiradi, bo'lmasa boshqa to'ldirilgan tilga qaytadi.
+ */
+export function pickSlide(
+  slideHtml: TextValue | undefined,
+  embedUrl: TextValue | undefined,
+  locale: Locale,
+): ResolvedSlide | null {
+  const htmlMap = slideHtml ? normalizeText(slideHtml) : null;
+  const urlMap = embedUrl ? normalizeText(embedUrl) : null;
+  const order: Locale[] = [locale, "uz", "en", "ru"];
+
+  for (const l of order) {
+    const html = htmlMap?.[l]?.trim();
+    if (html) return { kind: "html", html, slideLocale: l };
+    const url = urlMap?.[l]?.trim();
+    if (url) return { kind: "url", url, slideLocale: l };
+  }
+  return null;
+}
+
 /* ============================================================
  *  Interfeys lug'ati (Asosiy sahifa + Admin Panel)
  * ============================================================ */
@@ -178,6 +204,8 @@ export interface Dictionary {
       slideHtmlPlaceholderNew: string;
       slideHtmlPlaceholderEdit: string;
       existingStaticSlide: string;
+      slideLoadedStatus: string;
+      slideClearBtn: string;
       updateBtn: string;
       addToSectionBtn: string;
       showcaseAddedMsg: string;
@@ -343,6 +371,8 @@ const UZ: Dictionary = {
       slideHtmlPlaceholderNew: "Yoki slayd HTML kodini shu yerga tashlang...",
       slideHtmlPlaceholderEdit: "Mavjud slaydni saqlab qolish uchun bo'sh qoldiring yoki yangi HTML tashlang...",
       existingStaticSlide: "Mavjud statik slayd",
+      slideLoadedStatus: "Slayd yuklangan",
+      slideClearBtn: "Ushbu til slaydini o'chirish",
       updateBtn: "Yangilash",
       addToSectionBtn: "Bo'limga qo'shish",
       showcaseAddedMsg: "Slayd / loyiha bo'limga qo'shildi",
@@ -508,6 +538,8 @@ const RU: Dictionary = {
       slideHtmlPlaceholderNew: "Или вставьте HTML-код слайда сюда...",
       slideHtmlPlaceholderEdit: "Оставьте пустым, чтобы сохранить текущий слайд, или вставьте новый HTML...",
       existingStaticSlide: "Текущий статический слайд",
+      slideLoadedStatus: "Слайд загружен",
+      slideClearBtn: "Удалить слайд этого языка",
       updateBtn: "Обновить",
       addToSectionBtn: "Добавить в раздел",
       showcaseAddedMsg: "Слайд / проект добавлен в раздел",
@@ -673,6 +705,8 @@ const EN: Dictionary = {
       slideHtmlPlaceholderNew: "Or paste slide HTML code here...",
       slideHtmlPlaceholderEdit: "Leave empty to keep the existing slide, or paste new HTML...",
       existingStaticSlide: "Existing static slide",
+      slideLoadedStatus: "Slide loaded",
+      slideClearBtn: "Remove slide for this language",
       updateBtn: "Update",
       addToSectionBtn: "Add to section",
       showcaseAddedMsg: "Slide / project added to section",

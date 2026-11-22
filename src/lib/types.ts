@@ -43,16 +43,16 @@ export interface MarketplaceItem {
   url: string;
 }
 
-/** Bo'lim ichidagi alohida loyiha / slayd */
+/** Bo'lim ichidagi alohida loyiha / slayd (har bir til uchun alohida slayd bilan) */
 export interface ShowcaseItem {
   id: string;
   title: LocalizedText;
   description: LocalizedText;
   tags: string[];
-  /** Yuklangan slayd karusel HTML kodi */
-  slideHtml?: string;
-  /** Statik slayd sahifasi (masalan, /yt-uz-tarjimon.html) */
-  embedUrl?: string;
+  /** Har bir til (uz, ru, en) uchun alohida slayd HTML kodi */
+  slideHtml?: LocalizedText;
+  /** Har bir til uchun statik slayd manzili (masalan, /yt-uz-tarjimon.html) */
+  embedUrl?: LocalizedText;
   /** Haqiqiy loyiha havolasi (ixtiyoriy) */
   liveUrl?: string;
 }

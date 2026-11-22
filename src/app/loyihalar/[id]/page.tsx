@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { readDb } from "@/lib/db";
-import { getDict, pickText } from "@/lib/i18n";
+import { getDict, pickSlide, pickText } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/locale";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -59,9 +59,13 @@ export default async function CategoryProjectsPage({
 
         <div className="space-y-10">
           {category.showcaseItems.map((item) => {
-            const slideUrl = item.slideHtml
-              ? `/api/slides/${category.id}/${item.id}`
-              : item.embedUrl;
+            const slide = pickSlide(item.slideHtml, item.embedUrl, locale);
+            const slideUrl =
+              slide?.kind === "html"
+                ? `/api/slides/${category.id}/${item.id}?lang=${slide.slideLocale}`
+                : slide?.kind === "url"
+                  ? slide.url
+                  : undefined;
             const itemTitle = pickText(item.title, locale);
             const itemDesc = pickText(item.description, locale);
 
@@ -116,18 +120,20 @@ export default async function CategoryProjectsPage({
                   </div>
                 </div>
 
-                {item.slideHtml ? (
+                {slide?.kind === "html" ? (
                   <div className="bg-slate-50">
                     <iframe
-                      srcDoc={item.slideHtml}
+                      key={`${item.id}-${slide.slideLocale}`}
+                      srcDoc={slide.html}
                       title={itemTitle}
                       className="h-[680px] w-full border-0 sm:h-[640px]"
                     />
                   </div>
-                ) : item.embedUrl ? (
+                ) : slide?.kind === "url" ? (
                   <div className="bg-slate-50">
                     <iframe
-                      src={item.embedUrl}
+                      key={`${item.id}-${slide.slideLocale}`}
+                      src={slide.url}
                       title={itemTitle}
                       className="h-[680px] w-full border-0 sm:h-[640px]"
                     />

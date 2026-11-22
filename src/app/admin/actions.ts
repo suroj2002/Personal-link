@@ -162,7 +162,8 @@ export async function upsertShowcaseItemAction(
     title: LocalizedText;
     description: LocalizedText;
     tags: string[];
-    slideHtml?: string;
+    slideHtml?: LocalizedText;
+    embedUrl?: LocalizedText;
     liveUrl?: string;
   },
 ): Promise<ActionResult> {
@@ -173,44 +174,41 @@ export async function upsertShowcaseItemAction(
       return { ok: false, error: "Kamida bitta tilda loyiha nomini kiriting / Project title required." };
     }
 
-    const slideHtml = (input.slideHtml ?? "").trim();
+    const cleanSlideHtml = sanitizeLocalized(input.slideHtml);
+    const cleanEmbedUrl = sanitizeLocalized(input.embedUrl);
+    // Agar muayyan tilda yangi HTML slayd yuklangan bo'lsa, o'sha tilning eski statik embedUrl ini olib tashlaymiz
+    for (const l of ["uz", "ru", "en"] as const) {
+      if (cleanSlideHtml[l]) cleanEmbedUrl[l] = "";
+    }
+
+    const hasSlide = hasAnyText(cleanSlideHtml);
+    const hasEmbed = hasAnyText(cleanEmbedUrl);
     const liveUrl = sanitizeUrl(input.liveUrl ?? "");
+
+    if (!hasSlide && !hasEmbed && !liveUrl) {
+      return { ok: false, error: "Kamida bitta tilda slayd HTML fayli yoki loyiha havolasini kiriting." };
+    }
 
     const db = await updateDb((draft) => {
       const cat = draft.projects.find((p) => p.id === categoryId);
       if (!cat) throw new Error("Section not found.");
       cat.showcaseItems = cat.showcaseItems ?? [];
 
+      const item: ShowcaseItem = {
+        id: input.id || `item-${randomUUID().slice(0, 8)}`,
+        title,
+        description: sanitizeLocalized(input.description),
+        tags: input.tags.map((t) => t.trim()).filter(Boolean),
+        ...(hasSlide ? { slideHtml: cleanSlideHtml } : {}),
+        ...(hasEmbed ? { embedUrl: cleanEmbedUrl } : {}),
+        ...(liveUrl ? { liveUrl } : {}),
+      };
+
       if (input.id) {
         const idx = cat.showcaseItems.findIndex((s) => s.id === input.id);
         if (idx < 0) throw new Error("Item not found.");
-        const prev = cat.showcaseItems[idx];
-        const nextSlideHtml = slideHtml || prev.slideHtml;
-        const nextEmbedUrl = slideHtml ? undefined : prev.embedUrl;
-        if (!nextSlideHtml && !nextEmbedUrl && !liveUrl) {
-          throw new Error("Kamida slayd HTML fayli yoki loyiha havolasini kiriting.");
-        }
-        cat.showcaseItems[idx] = {
-          id: prev.id,
-          title,
-          description: sanitizeLocalized(input.description),
-          tags: input.tags.map((t) => t.trim()).filter(Boolean),
-          ...(nextSlideHtml ? { slideHtml: nextSlideHtml } : {}),
-          ...(nextEmbedUrl ? { embedUrl: nextEmbedUrl } : {}),
-          ...(liveUrl ? { liveUrl } : {}),
-        };
+        cat.showcaseItems[idx] = item;
       } else {
-        if (!slideHtml && !liveUrl) {
-          throw new Error("Kamida slayd HTML fayli yoki loyiha havolasini kiriting.");
-        }
-        const item: ShowcaseItem = {
-          id: `item-${randomUUID().slice(0, 8)}`,
-          title,
-          description: sanitizeLocalized(input.description),
-          tags: input.tags.map((t) => t.trim()).filter(Boolean),
-          ...(slideHtml ? { slideHtml } : {}),
-          ...(liveUrl ? { liveUrl } : {}),
-        };
         cat.showcaseItems.push(item);
       }
     });
