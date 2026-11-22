@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MapPin } from "lucide-react";
+import { getDict, pickText, type Locale } from "@/lib/i18n";
 import type { Profile, SocialItem } from "@/lib/types";
 import { findSocial } from "@/data/catalog";
 import CatalogIconView from "./CatalogIconView";
@@ -7,14 +8,20 @@ import CatalogIconView from "./CatalogIconView";
 interface ProfileHeaderProps {
   profile: Profile;
   socials: SocialItem[];
+  locale: Locale;
 }
 
 /**
  * Profil qismi: avatar, status indikatori, ism, kasb, bio, joylashuv va
  * admin paneldan qo'shilgan ijtimoiy tarmoqlar qatori.
  */
-export default function ProfileHeader({ profile, socials }: ProfileHeaderProps) {
+export default function ProfileHeader({ profile, socials, locale }: ProfileHeaderProps) {
+  const dict = getDict(locale);
   const avatarSrc = profile.avatar || "/avatar.svg";
+  const role = pickText(profile.role, locale);
+  const bio = pickText(profile.bio, locale);
+  const location = pickText(profile.location, locale);
+  const statusText = pickText(profile.statusText, locale) || dict.home.defaultStatus;
 
   return (
     <header className="flex flex-col items-center text-center lg:items-start lg:text-left animate-fade-up">
@@ -38,27 +45,27 @@ export default function ProfileHeader({ profile, socials }: ProfileHeaderProps) 
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-500 opacity-75" />
             <span className="relative inline-flex size-2 rounded-full bg-emerald-500" />
           </span>
-          {profile.statusText || "Buyurtmalar uchun ochiq"}
+          {statusText}
         </div>
       )}
 
       {/* Ism va kasb */}
       <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{profile.name}</h1>
-      <p className="mt-1 text-sm font-medium text-muted">{profile.role}</p>
+      <p className="mt-1 text-sm font-medium text-muted">{role}</p>
 
       {/* Bio */}
-      <p className="mt-4 max-w-md text-[15px] leading-relaxed text-foreground/80">{profile.bio}</p>
+      <p className="mt-4 max-w-md text-[15px] leading-relaxed text-foreground/80">{bio}</p>
 
-      {profile.location && (
+      {location && (
         <p className="mt-3 inline-flex items-center gap-1.5 text-xs text-muted">
           <MapPin className="size-3.5" aria-hidden="true" />
-          {profile.location}
+          {location}
         </p>
       )}
 
       {/* Ijtimoiy tarmoqlar — faqat database.json da borlari ko'rinadi */}
       {socials.length > 0 && (
-        <nav aria-label="Ijtimoiy tarmoqlar" className="mt-6">
+        <nav aria-label={dict.home.socialsNav} className="mt-6">
           <ul className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             {socials.map((item) => {
               const entry = findSocial(item.platform);

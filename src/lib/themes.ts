@@ -1,3 +1,4 @@
+import type { Locale } from "./i18n";
 import type { ThemeId } from "./types";
 
 /**
@@ -6,7 +7,7 @@ import type { ThemeId } from "./types";
  * Tailwind ularni build vaqtida topadi.
  */
 export interface Theme {
-  label: string;
+  labels: Record<Locale, string>;
   /** Admin palitrasidagi namuna doirasi */
   swatch: string;
   /** Karta hoshiyasi */
@@ -23,7 +24,7 @@ export interface Theme {
 
 export const THEMES: Record<ThemeId, Theme> = {
   blue: {
-    label: "Ko'k",
+    labels: { uz: "Ko'k", ru: "Синий", en: "Blue" },
     swatch: "bg-gradient-to-br from-blue-500 to-indigo-500",
     border: "border-blue-500/20 hover:border-blue-500/50",
     bar: "from-blue-500 to-indigo-500",
@@ -32,7 +33,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-blue-500/10 text-blue-700 hover:bg-blue-500/20 dark:text-blue-300",
   },
   green: {
-    label: "Yashil",
+    labels: { uz: "Yashil", ru: "Зелёный", en: "Green" },
     swatch: "bg-gradient-to-br from-emerald-500 to-teal-500",
     border: "border-emerald-500/20 hover:border-emerald-500/50",
     bar: "from-emerald-500 to-teal-500",
@@ -41,7 +42,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300",
   },
   purple: {
-    label: "Binafsha",
+    labels: { uz: "Binafsha", ru: "Фиолетовый", en: "Purple" },
     swatch: "bg-gradient-to-br from-violet-500 to-fuchsia-500",
     border: "border-violet-500/20 hover:border-violet-500/50",
     bar: "from-violet-500 to-fuchsia-500",
@@ -50,7 +51,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-violet-500/10 text-violet-700 hover:bg-violet-500/20 dark:text-violet-300",
   },
   orange: {
-    label: "To'q sariq",
+    labels: { uz: "To'q sariq", ru: "Оранжевый", en: "Orange" },
     swatch: "bg-gradient-to-br from-orange-500 to-amber-500",
     border: "border-orange-500/20 hover:border-orange-500/50",
     bar: "from-orange-500 to-amber-500",
@@ -59,7 +60,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-orange-500/10 text-orange-700 hover:bg-orange-500/20 dark:text-orange-300",
   },
   pink: {
-    label: "Pushti",
+    labels: { uz: "Pushti", ru: "Розовый", en: "Pink" },
     swatch: "bg-gradient-to-br from-pink-500 to-rose-500",
     border: "border-pink-500/20 hover:border-pink-500/50",
     bar: "from-pink-500 to-rose-500",
@@ -68,7 +69,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-pink-500/10 text-pink-700 hover:bg-pink-500/20 dark:text-pink-300",
   },
   cyan: {
-    label: "Moviy",
+    labels: { uz: "Moviy", ru: "Голубой", en: "Cyan" },
     swatch: "bg-gradient-to-br from-cyan-500 to-sky-500",
     border: "border-cyan-500/20 hover:border-cyan-500/50",
     bar: "from-cyan-500 to-sky-500",
@@ -77,7 +78,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-cyan-500/10 text-cyan-700 hover:bg-cyan-500/20 dark:text-cyan-300",
   },
   red: {
-    label: "Qizil",
+    labels: { uz: "Qizil", ru: "Красный", en: "Red" },
     swatch: "bg-gradient-to-br from-red-500 to-orange-600",
     border: "border-red-500/20 hover:border-red-500/50",
     bar: "from-red-500 to-orange-600",
@@ -86,7 +87,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     button: "bg-red-500/10 text-red-700 hover:bg-red-500/20 dark:text-red-300",
   },
   amber: {
-    label: "Oltin",
+    labels: { uz: "Oltin", ru: "Золотой", en: "Amber" },
     swatch: "bg-gradient-to-br from-amber-400 to-yellow-500",
     border: "border-amber-500/20 hover:border-amber-500/50",
     bar: "from-amber-400 to-yellow-500",

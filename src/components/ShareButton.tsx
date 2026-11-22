@@ -3,11 +3,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, Copy, Share2, X } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
+import type { Dictionary } from "@/lib/i18n";
 
 interface ShareButtonProps {
   siteUrl: string;
   name: string;
   role: string;
+  labels: Dictionary["common"];
 }
 
 /**
@@ -15,7 +17,7 @@ interface ShareButtonProps {
  *  1) bosilganda sahifa havolasini buferga nusxalaydi;
  *  2) QR-kod ko'rsatilgan kichik modal oynani ochadi.
  */
-export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
+export default function ShareButton({ siteUrl, name, role, labels }: ShareButtonProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [url, setUrl] = useState(siteUrl);
@@ -74,10 +76,10 @@ export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
       <button
         type="button"
         onClick={handleOpen}
-        className="flex h-10 items-center gap-2 rounded-full border border-border bg-card/80 px-4 text-sm font-medium text-foreground backdrop-blur transition-all duration-200 hover:border-border-hover active:scale-95"
+        className="flex h-10 items-center gap-2 rounded-full border border-border bg-card/80 px-3.5 text-sm font-medium text-foreground backdrop-blur transition-all duration-200 hover:border-border-hover active:scale-95 sm:px-4"
       >
         <Share2 className="size-4" aria-hidden="true" />
-        Ulashish
+        <span className="hidden sm:inline">{labels.share}</span>
       </button>
 
       {open && (
@@ -95,16 +97,16 @@ export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Yopish"
+              aria-label={labels.close}
               className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-card-hover hover:text-foreground"
             >
               <X className="size-4" />
             </button>
 
             <h2 id="share-title" className="text-lg font-semibold">
-              Sahifani ulashish
+              {labels.shareTitle}
             </h2>
-            <p className="mt-1 text-sm text-muted">QR-kodni skanerlang yoki havolani nusxalang.</p>
+            <p className="mt-1 text-sm text-muted">{labels.shareDesc}</p>
 
             {/* QR-kod — oq fonda, har ikkala mavzuda ham o'qilishi uchun */}
             <div className="mx-auto mt-5 w-fit rounded-2xl bg-white p-4">
@@ -120,7 +122,7 @@ export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
                 className="flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-transform active:scale-95"
               >
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-                {copied ? "Nusxalandi" : "Nusxalash"}
+                {copied ? labels.copied : labels.copy}
               </button>
             </div>
 
@@ -130,7 +132,7 @@ export default function ShareButton({ siteUrl, name, role }: ShareButtonProps) {
                 onClick={nativeShare}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all hover:bg-card-hover active:scale-[0.98]"
               >
-                <Share2 className="size-4" /> Boshqa ilovalar orqali
+                <Share2 className="size-4" /> {labels.nativeShare}
               </button>
             )}
           </div>

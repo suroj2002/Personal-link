@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { pickText, type Locale } from "@/lib/i18n";
 import type { MarketplaceItem, Profile } from "@/lib/types";
 import { findMarketplace, findSocial } from "@/data/catalog";
 import CatalogIconView from "./CatalogIconView";
@@ -6,9 +7,17 @@ import CatalogIconView from "./CatalogIconView";
 /**
  * Asosiy aksent kontakt tugmasi (masalan, Telegram orqali bog'lanish).
  */
-export function ContactHighlightCard({ contact }: { contact: Profile["contact"] }) {
+export function ContactHighlightCard({
+  contact,
+  locale,
+}: {
+  contact: Profile["contact"];
+  locale: Locale;
+}) {
   if (!contact.url.trim()) return null;
   const telegram = findSocial("telegram");
+  const label = pickText(contact.label, locale);
+  const description = pickText(contact.description, locale);
 
   return (
     <a
@@ -22,9 +31,9 @@ export function ContactHighlightCard({ contact }: { contact: Profile["contact"] 
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-semibold">{contact.label}</span>
-        {contact.description && (
-          <span className="mt-0.5 block text-sm leading-snug text-white/80">{contact.description}</span>
+        <span className="block truncate font-semibold">{label}</span>
+        {description && (
+          <span className="mt-0.5 block text-sm leading-snug text-white/80">{description}</span>
         )}
       </span>
 
@@ -39,9 +48,18 @@ export function ContactHighlightCard({ contact }: { contact: Profile["contact"] 
 /**
  * Frilans birjasi kartasi — catalog.ts dan brend rangi va SVG/monogramma ikonkasi olinadi.
  */
-export function MarketplaceCard({ item, index = 0 }: { item: MarketplaceItem; index?: number }) {
+export function MarketplaceCard({
+  item,
+  locale,
+  index = 0,
+}: {
+  item: MarketplaceItem;
+  locale: Locale;
+  index?: number;
+}) {
   const entry = findMarketplace(item.platform);
   if (!entry) return null;
+  const description = pickText(item.description, locale);
 
   return (
     <a
@@ -66,8 +84,8 @@ export function MarketplaceCard({ item, index = 0 }: { item: MarketplaceItem; in
       {/* Birja nomi va izoh */}
       <span className="min-w-0 flex-1">
         <span className="block truncate font-semibold">{entry.name}</span>
-        {item.description && (
-          <span className="mt-0.5 block text-sm leading-snug text-muted">{item.description}</span>
+        {description && (
+          <span className="mt-0.5 block text-sm leading-snug text-muted">{description}</span>
         )}
       </span>
 

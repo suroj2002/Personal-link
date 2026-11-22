@@ -1,3 +1,5 @@
+import type { LocalizedText } from "./i18n";
+
 /**
  * Ma'lumotlar bazasi (src/data/database.json) tuzilmasi uchun TypeScript tiplari.
  */
@@ -7,21 +9,21 @@ export type ThemeId = "blue" | "green" | "purple" | "orange" | "pink" | "cyan" |
 
 export interface Profile {
   name: string;
-  role: string;
-  bio: string;
-  location: string;
+  role: LocalizedText;
+  bio: LocalizedText;
+  location: LocalizedText;
   /** /public ichidagi fayl yoki to'liq URL */
   avatar: string;
   /** "Buyurtmalar uchun ochiq" indikatori yoqilganmi */
   available: boolean;
-  statusText: string;
+  statusText: LocalizedText;
   /** Saytning haqiqiy manzili (SEO va OpenGraph uchun) */
   siteUrl: string;
   techStack: string[];
   /** Asosiy aksent tugma (masalan, Telegram orqali bog'lanish). url bo'sh bo'lsa ko'rinmaydi */
   contact: {
-    label: string;
-    description: string;
+    label: LocalizedText;
+    description: LocalizedText;
     url: string;
   };
 }
@@ -37,15 +39,15 @@ export interface SocialItem {
 export interface MarketplaceItem {
   id: string;
   platform: string;
-  description: string;
+  description: LocalizedText;
   url: string;
 }
 
 /** Xizmat / loyiha kartasi */
 export interface ProjectItem {
   id: string;
-  title: string;
-  description: string;
+  title: LocalizedText;
+  description: LocalizedText;
   tags: string[];
   theme: ThemeId;
   /** Bo'sh bo'lsa — "Loyihani ko'rish" tugmasi chiqmaydi */

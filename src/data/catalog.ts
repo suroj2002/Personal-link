@@ -12,6 +12,8 @@
  * ============================================================
  */
 
+import type { LocalizedText } from "@/lib/i18n";
+
 export type CatalogIcon =
   | { type: "fill"; paths: string[] }
   | { type: "stroke"; paths: string[] }
@@ -25,8 +27,8 @@ export interface CatalogEntry {
   icon: CatalogIcon;
   /** Admin formadagi namuna havola */
   placeholder: string;
-  /** Birja qo'shilganda avtomatik taklif qilinadigan izoh */
-  defaultDescription?: string;
+  /** Birja qo'shilganda avtomatik taklif qilinadigan 3 tilli izoh */
+  defaultDescription?: LocalizedText;
 }
 
 /* ---------------- Ijtimoiy tarmoqlar ---------------- */
@@ -158,7 +160,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Upwork",
     color: "#14A800",
     placeholder: "https://www.upwork.com/freelancers/~id",
-    defaultDescription: "Xalqaro mijozlar bilan ishlash profili",
+    defaultDescription: {
+      uz: "Xalqaro mijozlar bilan ishlash profili",
+      ru: "Профиль для работы с международными клиентами",
+      en: "Profile for international clients",
+    },
     icon: { type: "text", text: "Up" },
   },
   {
@@ -166,7 +172,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Fiverr",
     color: "#1DBF73",
     placeholder: "https://www.fiverr.com/username",
-    defaultDescription: "Tayyor xizmat paketlari (gig'lar)",
+    defaultDescription: {
+      uz: "Tayyor xizmat paketlari (gig'lar)",
+      ru: "Готовые пакеты услуг (гиги)",
+      en: "Ready-made service packages (gigs)",
+    },
     icon: { type: "text", text: "fi" },
   },
   {
@@ -174,7 +184,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Kwork",
     color: "#F7A21B",
     placeholder: "https://kwork.ru/user/username",
-    defaultDescription: "Tayyor xizmatlar paketlari va mijozlar sharhlari",
+    defaultDescription: {
+      uz: "Tayyor xizmatlar paketlari va mijozlar sharhlari",
+      ru: "Готовые пакеты услуг и отзывы клиентов",
+      en: "Ready-made service packages and client reviews",
+    },
     icon: { type: "text", text: "K" },
   },
   {
@@ -182,7 +196,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "FL.ru",
     color: "#2E9E4F",
     placeholder: "https://www.fl.ru/users/username/",
-    defaultDescription: "Portfolio va mijozlar sharhlari",
+    defaultDescription: {
+      uz: "Portfolio va mijozlar sharhlari",
+      ru: "Портфолио и отзывы заказчиков",
+      en: "Portfolio and client reviews",
+    },
     icon: { type: "text", text: "FL" },
   },
   {
@@ -190,7 +208,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Habr Freelance",
     color: "#5E8BA8",
     placeholder: "https://freelance.habr.com/freelancers/username",
-    defaultDescription: "Frilans portfoliosi va reytinglar",
+    defaultDescription: {
+      uz: "Frilans portfoliosi va reytinglar",
+      ru: "Портфолио фрилансера и рейтинги",
+      en: "Freelance portfolio and ratings",
+    },
     icon: { type: "text", text: "H" },
   },
   {
@@ -198,7 +220,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Freelancer.com",
     color: "#29B2FE",
     placeholder: "https://www.freelancer.com/u/username",
-    defaultDescription: "Xalqaro loyihalar va tanlovlar",
+    defaultDescription: {
+      uz: "Xalqaro loyihalar va tanlovlar",
+      ru: "Международные проекты и конкурсы",
+      en: "International projects and contests",
+    },
     icon: { type: "text", text: "F" },
   },
   {
@@ -206,7 +232,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Toptal",
     color: "#204ECF",
     placeholder: "https://www.toptal.com/resume/username",
-    defaultDescription: "Top 3% mutaxassislar tarmog'i",
+    defaultDescription: {
+      uz: "Top 3% mutaxassislar tarmog'i",
+      ru: "Сеть топ-3% специалистов",
+      en: "Network of top 3% talent",
+    },
     icon: { type: "text", text: "T" },
   },
   {
@@ -214,7 +244,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Guru",
     color: "#0F75BC",
     placeholder: "https://www.guru.com/freelancers/username",
-    defaultDescription: "Frilans profil va ishlar tarixi",
+    defaultDescription: {
+      uz: "Frilans profil va ishlar tarixi",
+      ru: "Профиль фрилансера и история проектов",
+      en: "Freelance profile and work history",
+    },
     icon: { type: "text", text: "G" },
   },
   {
@@ -222,7 +256,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "YouDo",
     color: "#E6352B",
     placeholder: "https://youdo.com/u000000",
-    defaultDescription: "Buyurtmalar va mijozlar baholari",
+    defaultDescription: {
+      uz: "Buyurtmalar va mijozlar baholari",
+      ru: "Заказы и оценки клиентов",
+      en: "Orders and client ratings",
+    },
     icon: { type: "text", text: "YD" },
   },
   {
@@ -230,7 +268,11 @@ export const MARKETPLACE_CATALOG: CatalogEntry[] = [
     name: "Workzilla",
     color: "#FF6A13",
     placeholder: "https://work-zilla.com/freelancer/id",
-    defaultDescription: "Tezkor kichik topshiriqlar",
+    defaultDescription: {
+      uz: "Tezkor kichik topshiriqlar",
+      ru: "Быстрые удалённые задачи",
+      en: "Quick remote tasks",
+    },
     icon: { type: "text", text: "WZ" },
   },
 ];

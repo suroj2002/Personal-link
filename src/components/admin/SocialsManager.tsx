@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import type { Dictionary } from "@/lib/i18n";
 import type { Database, SocialItem } from "@/lib/types";
 import { findSocial, SOCIAL_CATALOG } from "@/data/catalog";
 import { deleteSocialAction, upsertSocialAction } from "@/app/admin/actions";
@@ -9,6 +10,7 @@ import CatalogIconView from "../CatalogIconView";
 
 interface SocialsManagerProps {
   items: SocialItem[];
+  dict: Dictionary["admin"];
   onSaved: (db: Database, msg: string) => void;
   onError: (msg: string) => void;
 }
@@ -22,9 +24,10 @@ interface Draft {
 const inputCls =
   "w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm outline-none transition-colors focus:border-sky-500";
 
-export default function SocialsManager({ items, onSaved, onError }: SocialsManagerProps) {
+export default function SocialsManager({ items, dict, onSaved, onError }: SocialsManagerProps) {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [pending, startTransition] = useTransition();
+  const t = dict.socials;
 
   const openNew = () => setEditing({ platform: SOCIAL_CATALOG[0].id, url: "" });
 
@@ -37,22 +40,22 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
     startTransition(async () => {
       const res = await upsertSocialAction(editing);
       if (res.ok && res.db) {
-        onSaved(res.db, editing.id ? "Ijtimoiy tarmoq yangilandi" : "Ijtimoiy tarmoq qo'shildi");
+        onSaved(res.db, editing.id ? t.updatedMsg : t.savedMsg);
         setEditing(null);
       } else {
-        onError(res.error ?? "Saqlashda xato");
+        onError(res.error ?? dict.errors.saveFailed);
       }
     });
   };
 
   const handleDelete = (id: string, name: string) => {
-    if (!confirm(`"${name}" tarmog'ini o'chirishni xohlaysizmi?`)) return;
+    if (!confirm(`"${name}" ${t.confirmDelete}`)) return;
     startTransition(async () => {
       const res = await deleteSocialAction(id);
       if (res.ok && res.db) {
-        onSaved(res.db, "Ijtimoiy tarmoq o'chirildi");
+        onSaved(res.db, t.deletedMsg);
       } else {
-        onError(res.error ?? "O'chirishda xato");
+        onError(res.error ?? dict.errors.deleteFailed);
       }
     });
   };
@@ -63,10 +66,8 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-semibold">Ijtimoiy tarmoqlar</h2>
-          <p className="text-xs text-muted">
-            Profil ostidagi dumaloq ikonkalar qatorida faqat shu yerdagi tarmoqlar ko&apos;rinadi.
-          </p>
+          <h2 className="text-base font-semibold">{t.title}</h2>
+          <p className="text-xs text-muted">{t.subtitle}</p>
         </div>
 
         <button
@@ -75,7 +76,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
           className="inline-flex items-center gap-2 rounded-xl bg-foreground px-4 py-2 text-xs font-semibold text-background transition-all hover:opacity-90 active:scale-95"
         >
           <Plus className="size-4" aria-hidden="true" />
-          Tarmoq qo&apos;shish
+          {dict.actions.addSocial}
         </button>
       </div>
 
@@ -86,13 +87,11 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
           className="rounded-2xl border border-border bg-card p-5 shadow-lg sm:p-6 animate-fade-up"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">
-              {editing.id ? "Tarmoqni tahrirlash" : "Katalogdan ijtimoiy tarmoq qo'shish"}
-            </h3>
+            <h3 className="text-sm font-semibold">{editing.id ? t.formEdit : t.formNew}</h3>
             <button
               type="button"
               onClick={() => setEditing(null)}
-              aria-label="Yopish"
+              aria-label={dict.actions.cancel}
               className="rounded-lg p-1 text-muted hover:bg-card-hover hover:text-foreground"
             >
               <X className="size-4" />
@@ -100,7 +99,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
           </div>
 
           <div className="mt-4">
-            <span className="mb-2 block text-xs font-medium text-muted">Tarmoqni tanlang</span>
+            <span className="mb-2 block text-xs font-medium text-muted">{t.choosePlatform}</span>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {SOCIAL_CATALOG.map((cat) => {
                 const active = editing.platform === cat.id;
@@ -130,7 +129,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
 
           <div className="mt-4">
             <label htmlFor="s-url" className="mb-1.5 block text-xs font-medium text-muted">
-              {editing.platform === "email" ? "Email manzil *" : "Profil havolasi *"}
+              {editing.platform === "email" ? t.fieldEmail : t.fieldUrl}
             </label>
             <input
               id="s-url"
@@ -148,14 +147,14 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
               onClick={() => setEditing(null)}
               className="rounded-xl border border-border px-4 py-2 text-xs font-medium text-muted hover:text-foreground"
             >
-              Bekor qilish
+              {dict.actions.cancel}
             </button>
             <button
               type="submit"
               disabled={pending}
               className="rounded-xl bg-foreground px-4 py-2 text-xs font-semibold text-background hover:opacity-90 disabled:opacity-50"
             >
-              {pending ? "Saqlanmoqda..." : "Saqlash"}
+              {pending ? dict.actions.saving : dict.actions.save}
             </button>
           </div>
         </form>
@@ -164,7 +163,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
       {/* Ro'yxat */}
       {items.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
-          Hozircha ijtimoiy tarmoqlar qo&apos;shilmagan.
+          {t.empty}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -204,7 +203,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
                   <button
                     type="button"
                     onClick={() => openEdit(item)}
-                    aria-label="Tahrirlash"
+                    aria-label={dict.actions.edit}
                     className="rounded-lg p-1.5 text-muted transition-colors hover:bg-background hover:text-foreground"
                   >
                     <Pencil className="size-3.5" />
@@ -213,7 +212,7 @@ export default function SocialsManager({ items, onSaved, onError }: SocialsManag
                     type="button"
                     onClick={() => handleDelete(item.id, cat.name)}
                     disabled={pending}
-                    aria-label="O'chirish"
+                    aria-label={dict.actions.delete}
                     className="rounded-lg p-1.5 text-muted transition-colors hover:bg-red-500/10 hover:text-red-500"
                   >
                     <Trash2 className="size-3.5" />

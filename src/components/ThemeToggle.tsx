@@ -3,11 +3,23 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
 
+interface ThemeToggleProps {
+  lightLabel?: string;
+  darkLabel?: string;
+  switchToLight?: string;
+  switchToDark?: string;
+}
+
 /**
  * Dark / Light mavzu almashtirgich.
  * Tanlov localStorage'da saqlanadi; boshlang'ich mavzu layout.tsx dagi skript orqali qo'llanadi.
  */
-export default function ThemeToggle() {
+export default function ThemeToggle({
+  lightLabel = "Light mode",
+  darkLabel = "Dark mode",
+  switchToLight = "Yorug' rejimga o'tish",
+  switchToDark = "Qorong'i rejimga o'tish",
+}: ThemeToggleProps) {
   // null = hali aniqlanmagan (hydration mos kelmasligining oldini olish uchun)
   const [isDark, setIsDark] = useState<boolean | null>(null);
 
@@ -30,8 +42,8 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={isDark ? "Yorug' rejimga o'tish" : "Qorong'i rejimga o'tish"}
-      title={isDark ? "Light mode" : "Dark mode"}
+      aria-label={isDark ? switchToLight : switchToDark}
+      title={isDark ? lightLabel : darkLabel}
       className="flex size-10 items-center justify-center rounded-full border border-border bg-card/80 text-foreground backdrop-blur transition-all duration-200 hover:border-border-hover active:scale-90"
     >
       {isDark === null ? (

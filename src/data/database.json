@@ -1,13 +1,29 @@
 {
   "profile": {
     "name": "Suroj Developer",
-    "role": "Full-stack & Automation Engineer",
-    "bio": "Python, n8n va Next.js yordamida biznes jarayonlarini avtomatlashtiraman, Telegram botlar va zamonaviy veb-ilovalar yarataman.",
-    "location": "Toshkent, O'zbekiston",
+    "role": {
+      "uz": "Full-stack & Automation Engineer",
+      "ru": "Full-stack и инженер по автоматизации",
+      "en": "Full-stack & Automation Engineer"
+    },
+    "bio": {
+      "uz": "Python, n8n va Next.js yordamida biznes jarayonlarini avtomatlashtiraman, Telegram botlar va zamonaviy veb-ilovalar yarataman.",
+      "ru": "Автоматизирую бизнес-процессы с помощью Python, n8n и Next.js, разрабатываю Telegram-ботов и современные веб-приложения.",
+      "en": "I automate business workflows with Python, n8n, and Next.js, and build custom Telegram bots and modern web apps."
+    },
+    "location": {
+      "uz": "Toshkent, O'zbekiston",
+      "ru": "Ташкент, Узбекистан",
+      "en": "Tashkent, Uzbekistan"
+    },
     "avatar": "/avatar.svg",
     "available": true,
-    "statusText": "Buyurtmalar uchun ochiq",
-    "siteUrl": "https://suroj.dev",
+    "statusText": {
+      "uz": "Buyurtmalar uchun ochiq",
+      "ru": "Открыт для заказов",
+      "en": "Available for hire"
+    },
+    "siteUrl": "https://suroj.up.railway.app",
     "techStack": [
       "Python",
       "n8n",
@@ -18,8 +34,16 @@
       "Tailwind CSS"
     ],
     "contact": {
-      "label": "Telegram orqali bog'lanish",
-      "description": "Loyiha bo'yicha tezkor muhokama — odatda 1 soat ichida javob beraman",
+      "label": {
+        "uz": "Telegram orqali bog'lanish",
+        "ru": "Связаться в Telegram",
+        "en": "Message me on Telegram"
+      },
+      "description": {
+        "uz": "Loyiha bo'yicha tezkor muhokama — odatda 1 soat ichida javob beraman",
+        "ru": "Быстрое обсуждение проекта — обычно отвечаю в течение 1 часа",
+        "en": "Quick project discussion — usually reply within 1 hour"
+      },
       "url": "https://t.me/surojg25"
     }
   },
@@ -49,21 +73,37 @@
     {
       "id": "m-kwork",
       "platform": "kwork",
-      "description": "Tayyor xizmatlar paketlari va mijozlar sharhlari",
+      "description": {
+        "uz": "Tayyor xizmatlar paketlari va mijozlar sharhlari",
+        "ru": "Готовые пакеты услуг и отзывы клиентов",
+        "en": "Ready-made service packages and client reviews"
+      },
       "url": "https://kwork.ru/user/suroj2002"
     },
     {
       "id": "m-habr",
       "platform": "habr",
-      "description": "Frilans portfoliosi va reytinglar",
+      "description": {
+        "uz": "Frilans portfoliosi va reytinglar",
+        "ru": "Портфолио фрилансера и рейтинги",
+        "en": "Freelance portfolio and ratings"
+      },
       "url": "https://freelance.habr.com/freelancers/suroj2002"
     }
   ],
   "projects": [
     {
       "id": "p-bots",
-      "title": "Telegram botlar",
-      "description": "Python (aiogram) asosida savdo, qo'llab-quvvatlash va CRM bilan integratsiyalashgan aqlli botlar. Ma'lumotlar PostgreSQL'da, ishga tushirish Docker orqali.",
+      "title": {
+        "uz": "Telegram botlar",
+        "ru": "Telegram-боты",
+        "en": "Telegram Bots"
+      },
+      "description": {
+        "uz": "Python (aiogram) asosida savdo, qo'llab-quvvatlash va CRM bilan integratsiyalashgan aqlli botlar. Ma'lumotlar PostgreSQL'da, ishga tushirish Docker orqali.",
+        "ru": "Умные боты для продаж, поддержки и интеграции с CRM на Python (aiogram). Хранение данных в PostgreSQL, деплой через Docker.",
+        "en": "Smart bots for sales, support, and CRM integration built with Python (aiogram), PostgreSQL, and Docker."
+      },
       "tags": [
         "Python",
         "aiogram",
@@ -75,8 +115,16 @@
     },
     {
       "id": "p-automation",
-      "title": "Biznes avtomatlashtirish",
-      "description": "n8n workflow'lari orqali sayt, Telegram, Google Sheets va CRM o'rtasida lidlar hamda hisobotlarni avtomatik yo'naltirish.",
+      "title": {
+        "uz": "Biznes avtomatlashtirish",
+        "ru": "Автоматизация бизнеса",
+        "en": "Business Automation"
+      },
+      "description": {
+        "uz": "n8n workflow'lari orqali sayt, Telegram, Google Sheets va CRM o'rtasida lidlar hamda hisobotlarni avtomatik yo'naltirish.",
+        "ru": "Автоматическая маршрутизация заявок и отчётов между сайтом, Telegram, Google Sheets и CRM на базе сценариев n8n.",
+        "en": "Automated lead routing and reporting between websites, Telegram, Google Sheets, and CRMs using n8n workflows."
+      },
       "tags": [
         "n8n",
         "Webhooks",
@@ -88,8 +136,16 @@
     },
     {
       "id": "p-web",
-      "title": "Zamonaviy veb-saytlar",
-      "description": "Next.js va Tailwind CSS yordamida tezkor, SEO-optimallashgan landing va korporativ saytlar.",
+      "title": {
+        "uz": "Zamonaviy veb-saytlar",
+        "ru": "Современные веб-сайты",
+        "en": "Modern Websites"
+      },
+      "description": {
+        "uz": "Next.js va Tailwind CSS yordamida tezkor, SEO-optimallashgan landing va korporativ saytlar.",
+        "ru": "Быстрые, SEO-оптимизированные лендинги и корпоративные сайты на Next.js и Tailwind CSS.",
+        "en": "Fast, SEO-optimized landing pages and business web applications powered by Next.js and Tailwind CSS."
+      },
       "tags": [
         "Next.js",
         "TypeScript",
@@ -100,8 +156,16 @@
     },
     {
       "id": "p-parsing",
-      "title": "Ma'lumot yig'ish (parsing)",
-      "description": "Marketpleys va saytlardan narx hamda mahsulotlarni yig'ib, Excel yoki Telegram'ga hisobot yuboruvchi servislar.",
+      "title": {
+        "uz": "Ma'lumot yig'ish (parsing)",
+        "ru": "Сбор данных (парсинг)",
+        "en": "Web Scraping & Parsing"
+      },
+      "description": {
+        "uz": "Marketpleys va saytlardan narx hamda mahsulotlarni yig'ib, Excel yoki Telegram'ga hisobot yuboruvchi servislar.",
+        "ru": "Сервисы сбора цен и товаров с маркетплейсов и сайтов с автоматической отправкой отчётов в Excel или Telegram.",
+        "en": "Automated price and product monitoring from marketplaces and websites with reports sent to Excel or Telegram."
+      },
       "tags": [
         "Python",
         "Playwright",

@@ -1,0 +1,604 @@
+/**
+ * Ko'p tillilik (i18n) tizimi: O'zbekcha (uz), Ruscha (ru), Inglizcha (en).
+ * Ham Server Componentlarda, ham Client Componentlarda ishlatiladi.
+ */
+
+export type Locale = "uz" | "ru" | "en";
+
+export const DEFAULT_LOCALE: Locale = "uz";
+
+export const LOCALES: { id: Locale; short: string; label: string }[] = [
+  { id: "uz", short: "UZ", label: "O'zbekcha" },
+  { id: "ru", short: "RU", label: "Русский" },
+  { id: "en", short: "EN", label: "English" },
+];
+
+export type LocalizedText = Record<Locale, string>;
+export type TextValue = string | Partial<LocalizedText>;
+
+export function isLocale(value: string | undefined | null): value is Locale {
+  return value === "uz" || value === "ru" || value === "en";
+}
+
+/** Eski oddiy string yoki to'liq bo'lmagan obyektni { uz, ru, en } ga keltiradi */
+export function normalizeText(value?: TextValue): LocalizedText {
+  if (typeof value === "string") {
+    return { uz: value, ru: "", en: "" };
+  }
+  return {
+    uz: typeof value?.uz === "string" ? value.uz : "",
+    ru: typeof value?.ru === "string" ? value.ru : "",
+    en: typeof value?.en === "string" ? value.en : "",
+  };
+}
+
+/** Joriy tildagi matnni oladi; bo'sh bo'lsa boshqa to'ldirilgan tilga qaytadi */
+export function pickText(value: TextValue | undefined, locale: Locale): string {
+  if (!value) return "";
+  if (typeof value === "string") return value;
+  const order: Locale[] = [locale, "uz", "en", "ru"];
+  for (const l of order) {
+    const text = value[l]?.trim();
+    if (text) return text;
+  }
+  return "";
+}
+
+export function sanitizeLocalized(value: TextValue | undefined, fallbackUz = ""): LocalizedText {
+  const norm = normalizeText(value);
+  return {
+    uz: norm.uz.trim() || fallbackUz,
+    ru: norm.ru.trim(),
+    en: norm.en.trim(),
+  };
+}
+
+/* ============================================================
+ *  Interfeys lug'ati (Asosiy sahifa + Admin Panel)
+ * ============================================================ */
+
+export interface Dictionary {
+  common: {
+    share: string;
+    shareTitle: string;
+    shareDesc: string;
+    copy: string;
+    copied: string;
+    nativeShare: string;
+    close: string;
+    lightMode: string;
+    darkMode: string;
+    switchToLight: string;
+    switchToDark: string;
+  };
+  home: {
+    defaultStatus: string;
+    techStack: string;
+    servicesAndProjects: string;
+    viewProject: string;
+    rightsReserved: string;
+    adminLink: string;
+    socialsNav: string;
+    linksNav: string;
+  };
+  admin: {
+    loginTitle: string;
+    loginDesc: string;
+    passwordNotConfigured: string;
+    passwordLabel: string;
+    checking: string;
+    loginBtn: string;
+    backHome: string;
+    panelTitle: string;
+    panelSubtitle: string;
+    viewSite: string;
+    logout: string;
+    tabs: {
+      projects: string;
+      marketplaces: string;
+      socials: string;
+      profile: string;
+    };
+    actions: {
+      addNew: string;
+      addMarketplace: string;
+      addSocial: string;
+      save: string;
+      saving: string;
+      cancel: string;
+      edit: string;
+      delete: string;
+      saveProfile: string;
+    };
+    profile: {
+      personalInfo: string;
+      personalInfoDesc: string;
+      contentLangHint: string;
+      name: string;
+      role: string;
+      bio: string;
+      location: string;
+      avatar: string;
+      siteUrl: string;
+      techStack: string;
+      techStackPlaceholder: string;
+      availabilityTitle: string;
+      availabilityDesc: string;
+      statusText: string;
+      statusPlaceholder: string;
+      contactTitle: string;
+      contactDesc: string;
+      contactLabel: string;
+      contactUrl: string;
+      contactSubtext: string;
+      savedMsg: string;
+    };
+    projects: {
+      title: string;
+      subtitle: string;
+      formNew: string;
+      formEdit: string;
+      fieldTitle: string;
+      fieldTitlePlaceholder: string;
+      fieldDesc: string;
+      fieldDescPlaceholder: string;
+      fieldTags: string;
+      fieldTagsPlaceholder: string;
+      fieldUrl: string;
+      fieldUrlPlaceholder: string;
+      fieldTheme: string;
+      empty: string;
+      confirmDelete: string;
+      linkPrefix: string;
+      noLinkNote: string;
+      savedMsg: string;
+      updatedMsg: string;
+      deletedMsg: string;
+    };
+    marketplaces: {
+      title: string;
+      subtitle: string;
+      formNew: string;
+      formEdit: string;
+      choosePlatform: string;
+      fieldUrl: string;
+      fieldDesc: string;
+      fieldDescPlaceholder: string;
+      empty: string;
+      confirmDelete: string;
+      savedMsg: string;
+      updatedMsg: string;
+      deletedMsg: string;
+    };
+    socials: {
+      title: string;
+      subtitle: string;
+      formNew: string;
+      formEdit: string;
+      choosePlatform: string;
+      fieldEmail: string;
+      fieldUrl: string;
+      empty: string;
+      confirmDelete: string;
+      savedMsg: string;
+      updatedMsg: string;
+      deletedMsg: string;
+    };
+    errors: {
+      generic: string;
+      saveFailed: string;
+      deleteFailed: string;
+    };
+  };
+}
+
+const UZ: Dictionary = {
+  common: {
+    share: "Ulashish",
+    shareTitle: "Sahifani ulashish",
+    shareDesc: "QR-kodni skanerlang yoki havolani nusxalang.",
+    copy: "Nusxalash",
+    copied: "Nusxalandi",
+    nativeShare: "Boshqa ilovalar orqali",
+    close: "Yopish",
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
+    switchToLight: "Yorug' rejimga o'tish",
+    switchToDark: "Qorong'i rejimga o'tish",
+  },
+  home: {
+    defaultStatus: "Buyurtmalar uchun ochiq",
+    techStack: "Texnologiyalar",
+    servicesAndProjects: "Xizmatlar va Loyihalar",
+    viewProject: "Loyihani ko'rish",
+    rightsReserved: "Barcha huquqlar himoyalangan.",
+    adminLink: "Boshqaruv",
+    socialsNav: "Ijtimoiy tarmoqlar",
+    linksNav: "Aloqa va frilans birjalari",
+  },
+  admin: {
+    loginTitle: "Admin panelga kirish",
+    loginDesc: "Davom etish uchun ADMIN_PASSWORD ni kiriting.",
+    passwordNotConfigured: "Loyihada .env.local ichida ADMIN_PASSWORD o'rnatilmagan.",
+    passwordLabel: "Parol",
+    checking: "Tekshirilmoqda...",
+    loginBtn: "Kirish",
+    backHome: "Bosh sahifaga qaytish",
+    panelTitle: "Admin Panel",
+    panelSubtitle: "Barcha o'zgarishlar darhol database.json ga saqlanadi",
+    viewSite: "Saytni ko'rish",
+    logout: "Chiqish",
+    tabs: {
+      projects: "Xizmatlar / Loyihalar",
+      marketplaces: "Birjalar",
+      socials: "Ijtimoiy tarmoqlar",
+      profile: "Profil",
+    },
+    actions: {
+      addNew: "Yangi qo'shish",
+      addMarketplace: "Birja qo'shish",
+      addSocial: "Tarmoq qo'shish",
+      save: "Saqlash",
+      saving: "Saqlanmoqda...",
+      cancel: "Bekor qilish",
+      edit: "Tahrirlash",
+      delete: "O'chirish",
+      saveProfile: "Profilni saqlash",
+    },
+    profile: {
+      personalInfo: "Shaxsiy ma'lumotlar",
+      personalInfoDesc: "Sahifa sarlavhasi, bio va SEO uchun ishlatiladi.",
+      contentLangHint: "Matnlar tili:",
+      name: "Ism va familiya",
+      role: "Mutaxassislik",
+      bio: "Qisqa bio",
+      location: "Joylashuv",
+      avatar: "Avatar manzili (URL yoki /avatar.svg)",
+      siteUrl: "Sayt domeni (SEO & QR-kod)",
+      techStack: "Texnologiyalar (vergul bilan ajrating)",
+      techStackPlaceholder: "Python, n8n, Next.js, Docker",
+      availabilityTitle: "Ishga tayyorlik statusi",
+      availabilityDesc: "Avatar ostidagi yashil miltillovchi indikator.",
+      statusText: "Status matni",
+      statusPlaceholder: "Buyurtmalar uchun ochiq",
+      contactTitle: "Asosiy aksent tugma (Telegram)",
+      contactDesc: "Havola bo'sh qoldirilsa tugma yashiriladi.",
+      contactLabel: "Sarlavha",
+      contactUrl: "Havola",
+      contactSubtext: "Qisqa izoh",
+      savedMsg: "Profil sozlamalari saqlandi",
+    },
+    projects: {
+      title: "Xizmatlar va Loyihalar",
+      subtitle: "Har bir karta 3 tilda (UZ, RU, EN) kiritiladi. Havola kiritilsagina \"Loyihani ko'rish\" tugmasi chiqadi.",
+      formNew: "Yangi xizmat yoki loyiha",
+      formEdit: "Kartani tahrirlash",
+      fieldTitle: "Sarlavha",
+      fieldTitlePlaceholder: "Masalan: Telegram botlar",
+      fieldDesc: "Tavsif (nimalardan foydalanishingiz va natija haqida)",
+      fieldDescPlaceholder: "Python (aiogram) va PostgreSQL yordamida...",
+      fieldTags: "Texnologiyalar (vergul bilan)",
+      fieldTagsPlaceholder: "Python, n8n, Docker",
+      fieldUrl: "Loyiha havolasi (ixtiyoriy — \"Ko'rish\" linki)",
+      fieldUrlPlaceholder: "Bo'sh qoldirilsa link chiqmaydi",
+      fieldTheme: "Karta rang mavzusi",
+      empty: "Hozircha hech qanday xizmat yoki loyiha qo'shilmagan.",
+      confirmDelete: "kartasini o'chirishni xohlaysizmi?",
+      linkPrefix: "Link:",
+      noLinkNote: "Ko'rish linki yo'q (saytda tugma chiqmaydi)",
+      savedMsg: "Yangi xizmat/loyiha qo'shildi",
+      updatedMsg: "Karta yangilandi",
+      deletedMsg: "Karta o'chirildi",
+    },
+    marketplaces: {
+      title: "Frilans birjalari",
+      subtitle: "Tayyor katalogdan birjani tanlang va profil havolangizni kiriting.",
+      formNew: "Katalogdan birja qo'shish",
+      formEdit: "Birjani tahrirlash",
+      choosePlatform: "Birjani tanlang",
+      fieldUrl: "Profil havolasi *",
+      fieldDesc: "Qisqa izoh",
+      fieldDescPlaceholder: "Portfolio va mijozlar sharhlari",
+      empty: "Hozircha birjalar qo'shilmagan. \"Birja qo'shish\" tugmasini bosing.",
+      confirmDelete: "birjasini o'chirishni xohlaysizmi?",
+      savedMsg: "Birja qo'shildi",
+      updatedMsg: "Birja yangilandi",
+      deletedMsg: "Birja o'chirildi",
+    },
+    socials: {
+      title: "Ijtimoiy tarmoqlar",
+      subtitle: "Profil ostidagi dumaloq ikonkalar qatorida faqat shu yerdagi tarmoqlar ko'rinadi.",
+      formNew: "Katalogdan ijtimoiy tarmoq qo'shish",
+      formEdit: "Tarmoqni tahrirlash",
+      choosePlatform: "Tarmoqni tanlang",
+      fieldEmail: "Email manzil *",
+      fieldUrl: "Profil havolasi *",
+      empty: "Hozircha ijtimoiy tarmoqlar qo'shilmagan.",
+      confirmDelete: "tarmog'ini o'chirishni xohlaysizmi?",
+      savedMsg: "Ijtimoiy tarmoq qo'shildi",
+      updatedMsg: "Ijtimoiy tarmoq yangilandi",
+      deletedMsg: "Ijtimoiy tarmoq o'chirildi",
+    },
+    errors: {
+      generic: "Xato yuz berdi",
+      saveFailed: "Saqlashda xato",
+      deleteFailed: "O'chirishda xato",
+    },
+  },
+};
+
+const RU: Dictionary = {
+  common: {
+    share: "Поделиться",
+    shareTitle: "Поделиться страницей",
+    shareDesc: "Отсканируйте QR-код или скопируйте ссылку.",
+    copy: "Копировать",
+    copied: "Скопировано",
+    nativeShare: "Другие приложения",
+    close: "Закрыть",
+    lightMode: "Светлая тема",
+    darkMode: "Тёмная тема",
+    switchToLight: "Включить светлую тему",
+    switchToDark: "Включить тёмную тему",
+  },
+  home: {
+    defaultStatus: "Открыт для заказов",
+    techStack: "Технологии",
+    servicesAndProjects: "Услуги и Проекты",
+    viewProject: "Смотреть проект",
+    rightsReserved: "Все права защищены.",
+    adminLink: "Управление",
+    socialsNav: "Социальные сети",
+    linksNav: "Контакты и фриланс-биржи",
+  },
+  admin: {
+    loginTitle: "Вход в админ-панель",
+    loginDesc: "Введите ADMIN_PASSWORD для продолжения.",
+    passwordNotConfigured: "В файле .env.local не задан ADMIN_PASSWORD.",
+    passwordLabel: "Пароль",
+    checking: "Проверка...",
+    loginBtn: "Войти",
+    backHome: "Вернуться на главную",
+    panelTitle: "Админ-панель",
+    panelSubtitle: "Все изменения сразу сохраняются в database.json",
+    viewSite: "Открыть сайт",
+    logout: "Выйти",
+    tabs: {
+      projects: "Услуги / Проекты",
+      marketplaces: "Биржи",
+      socials: "Соцсети",
+      profile: "Профиль",
+    },
+    actions: {
+      addNew: "Добавить",
+      addMarketplace: "Добавить биржу",
+      addSocial: "Добавить соцсеть",
+      save: "Сохранить",
+      saving: "Сохранение...",
+      cancel: "Отмена",
+      edit: "Редактировать",
+      delete: "Удалить",
+      saveProfile: "Сохранить профиль",
+    },
+    profile: {
+      personalInfo: "Личные данные",
+      personalInfoDesc: "Используется для заголовка, описания и SEO.",
+      contentLangHint: "Язык текстов:",
+      name: "Имя и фамилия",
+      role: "Специализация",
+      bio: "Краткое био",
+      location: "Локация",
+      avatar: "Ссылка на аватар (URL или /avatar.svg)",
+      siteUrl: "Домен сайта (SEO и QR-код)",
+      techStack: "Технологии (через запятую)",
+      techStackPlaceholder: "Python, n8n, Next.js, Docker",
+      availabilityTitle: "Статус занятости",
+      availabilityDesc: "Зелёный пульсирующий индикатор под аватаром.",
+      statusText: "Текст статуса",
+      statusPlaceholder: "Открыт для заказов",
+      contactTitle: "Главная акцентная кнопка (Telegram)",
+      contactDesc: "Если ссылка пуста, кнопка будет скрыта.",
+      contactLabel: "Заголовок",
+      contactUrl: "Ссылка",
+      contactSubtext: "Краткое описание",
+      savedMsg: "Настройки профиля сохранены",
+    },
+    projects: {
+      title: "Услуги и Проекты",
+      subtitle: "Каждая карточка заполняется на 3 языках (UZ, RU, EN). Кнопка «Смотреть проект» появляется только при наличии ссылки.",
+      formNew: "Новая услуга или проект",
+      formEdit: "Редактировать карточку",
+      fieldTitle: "Название",
+      fieldTitlePlaceholder: "Например: Telegram-боты",
+      fieldDesc: "Описание (стек и польза для клиента)",
+      fieldDescPlaceholder: "На Python (aiogram) и PostgreSQL...",
+      fieldTags: "Технологии (через запятую)",
+      fieldTagsPlaceholder: "Python, n8n, Docker",
+      fieldUrl: "Ссылка на проект (необязательно)",
+      fieldUrlPlaceholder: "Если пусто — кнопка не отображается",
+      fieldTheme: "Цветовая тема карточки",
+      empty: "Пока нет ни одной услуги или проекта.",
+      confirmDelete: "— удалить карточку?",
+      linkPrefix: "Ссылка:",
+      noLinkNote: "Ссылки нет (кнопка на сайте скрыта)",
+      savedMsg: "Услуга/проект добавлен",
+      updatedMsg: "Карточка обновлена",
+      deletedMsg: "Карточка удалена",
+    },
+    marketplaces: {
+      title: "Фриланс-биржи",
+      subtitle: "Выберите площадку из каталога и укажите ссылку на профиль.",
+      formNew: "Добавить биржу из каталога",
+      formEdit: "Редактировать биржу",
+      choosePlatform: "Выберите биржу",
+      fieldUrl: "Ссылка на профиль *",
+      fieldDesc: "Краткое описание",
+      fieldDescPlaceholder: "Портфолио и отзывы клиентов",
+      empty: "Биржи пока не добавлены. Нажмите «Добавить биржу».",
+      confirmDelete: "— удалить биржу?",
+      savedMsg: "Биржа добавлена",
+      updatedMsg: "Биржа обновлена",
+      deletedMsg: "Биржа удалена",
+    },
+    socials: {
+      title: "Социальные сети",
+      subtitle: "Под профилем отображаются только добавленные здесь соцсети.",
+      formNew: "Добавить соцсеть из каталога",
+      formEdit: "Редактировать соцсеть",
+      choosePlatform: "Выберите соцсеть",
+      fieldEmail: "Email адрес *",
+      fieldUrl: "Ссылка на профиль *",
+      empty: "Соцсети пока не добавлены.",
+      confirmDelete: "— удалить соцсеть?",
+      savedMsg: "Соцсеть добавлена",
+      updatedMsg: "Соцсеть обновлена",
+      deletedMsg: "Соцсеть удалена",
+    },
+    errors: {
+      generic: "Произошла ошибка",
+      saveFailed: "Ошибка при сохранении",
+      deleteFailed: "Ошибка при удалении",
+    },
+  },
+};
+
+const EN: Dictionary = {
+  common: {
+    share: "Share",
+    shareTitle: "Share this page",
+    shareDesc: "Scan the QR code or copy the link.",
+    copy: "Copy",
+    copied: "Copied",
+    nativeShare: "Share via apps",
+    close: "Close",
+    lightMode: "Light mode",
+    darkMode: "Dark mode",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
+  },
+  home: {
+    defaultStatus: "Available for hire",
+    techStack: "Tech Stack",
+    servicesAndProjects: "Services & Projects",
+    viewProject: "View project",
+    rightsReserved: "All rights reserved.",
+    adminLink: "Admin",
+    socialsNav: "Social networks",
+    linksNav: "Contact & freelance platforms",
+  },
+  admin: {
+    loginTitle: "Admin Sign In",
+    loginDesc: "Enter ADMIN_PASSWORD to continue.",
+    passwordNotConfigured: "ADMIN_PASSWORD is not set in .env.local.",
+    passwordLabel: "Password",
+    checking: "Checking...",
+    loginBtn: "Sign in",
+    backHome: "Back to home",
+    panelTitle: "Admin Panel",
+    panelSubtitle: "All changes are saved immediately to database.json",
+    viewSite: "View site",
+    logout: "Sign out",
+    tabs: {
+      projects: "Services / Projects",
+      marketplaces: "Platforms",
+      socials: "Socials",
+      profile: "Profile",
+    },
+    actions: {
+      addNew: "Add new",
+      addMarketplace: "Add platform",
+      addSocial: "Add social",
+      save: "Save",
+      saving: "Saving...",
+      cancel: "Cancel",
+      edit: "Edit",
+      delete: "Delete",
+      saveProfile: "Save profile",
+    },
+    profile: {
+      personalInfo: "Personal Info",
+      personalInfoDesc: "Used for the page header, bio, and SEO metadata.",
+      contentLangHint: "Content language:",
+      name: "Full name",
+      role: "Role / Title",
+      bio: "Short bio",
+      location: "Location",
+      avatar: "Avatar URL (or /avatar.svg)",
+      siteUrl: "Site domain (SEO & QR code)",
+      techStack: "Tech stack (comma-separated)",
+      techStackPlaceholder: "Python, n8n, Next.js, Docker",
+      availabilityTitle: "Availability Status",
+      availabilityDesc: "Green pulsing indicator shown under the avatar.",
+      statusText: "Status text",
+      statusPlaceholder: "Available for hire",
+      contactTitle: "Primary Accent Button (Telegram)",
+      contactDesc: "Hidden automatically if URL is empty.",
+      contactLabel: "Label",
+      contactUrl: "Link URL",
+      contactSubtext: "Subtitle",
+      savedMsg: "Profile settings saved",
+    },
+    projects: {
+      title: "Services & Projects",
+      subtitle: "Each card supports 3 languages (UZ, RU, EN). The \"View project\" button only appears when a URL is provided.",
+      formNew: "New service or project",
+      formEdit: "Edit card",
+      fieldTitle: "Title",
+      fieldTitlePlaceholder: "e.g. Telegram Bots",
+      fieldDesc: "Description (stack & outcome)",
+      fieldDescPlaceholder: "Built with Python (aiogram) and PostgreSQL...",
+      fieldTags: "Technologies (comma-separated)",
+      fieldTagsPlaceholder: "Python, n8n, Docker",
+      fieldUrl: "Project URL (optional)",
+      fieldUrlPlaceholder: "Leave empty to hide button",
+      fieldTheme: "Card color theme",
+      empty: "No services or projects added yet.",
+      confirmDelete: "— delete this card?",
+      linkPrefix: "Link:",
+      noLinkNote: "No link (button hidden on site)",
+      savedMsg: "Service/project added",
+      updatedMsg: "Card updated",
+      deletedMsg: "Card deleted",
+    },
+    marketplaces: {
+      title: "Freelance Platforms",
+      subtitle: "Pick a platform from the catalog and paste your profile link.",
+      formNew: "Add platform from catalog",
+      formEdit: "Edit platform",
+      choosePlatform: "Choose platform",
+      fieldUrl: "Profile URL *",
+      fieldDesc: "Short description",
+      fieldDescPlaceholder: "Portfolio and client reviews",
+      empty: "No platforms added yet. Click \"Add platform\".",
+      confirmDelete: "— delete this platform?",
+      savedMsg: "Platform added",
+      updatedMsg: "Platform updated",
+      deletedMsg: "Platform deleted",
+    },
+    socials: {
+      title: "Social Networks",
+      subtitle: "Only networks added here appear as circular icons under your profile.",
+      formNew: "Add social from catalog",
+      formEdit: "Edit social",
+      choosePlatform: "Choose network",
+      fieldEmail: "Email address *",
+      fieldUrl: "Profile URL *",
+      empty: "No social networks added yet.",
+      confirmDelete: "— delete this network?",
+      savedMsg: "Social network added",
+      updatedMsg: "Social network updated",
+      deletedMsg: "Social network deleted",
+    },
+    errors: {
+      generic: "An error occurred",
+      saveFailed: "Failed to save",
+      deleteFailed: "Failed to delete",
+    },
+  },
+};
+
+const DICTS: Record<Locale, Dictionary> = { uz: UZ, ru: RU, en: EN };
+
+export function getDict(locale: Locale): Dictionary {
+  return DICTS[locale] ?? UZ;
+}

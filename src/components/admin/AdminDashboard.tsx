@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Briefcase,
   CheckCircle2,
   ExternalLink,
@@ -11,10 +12,11 @@ import {
   LogOut,
   Share2,
   User,
-  AlertCircle,
 } from "lucide-react";
+import { getDict, type Locale } from "@/lib/i18n";
 import type { Database } from "@/lib/types";
 import { logoutAction } from "@/app/admin/actions";
+import LanguageToggle from "../LanguageToggle";
 import ThemeToggle from "../ThemeToggle";
 import ProfileForm from "./ProfileForm";
 import ProjectsManager from "./ProjectsManager";
@@ -23,11 +25,20 @@ import SocialsManager from "./SocialsManager";
 
 type Tab = "profile" | "projects" | "marketplaces" | "socials";
 
-export default function AdminDashboard({ initialDb }: { initialDb: Database }) {
+export default function AdminDashboard({
+  initialDb,
+  locale,
+}: {
+  initialDb: Database;
+  locale: Locale;
+}) {
   const router = useRouter();
   const [db, setDb] = useState<Database>(initialDb);
   const [tab, setTab] = useState<Tab>("projects");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+
+  const dict = getDict(locale);
+  const t = dict.admin;
 
   const notify = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -51,60 +62,65 @@ export default function AdminDashboard({ initialDb }: { initialDb: Database }) {
   );
 
   const tabs: { id: Tab; label: string; count?: number; icon: typeof User }[] = [
-    { id: "projects", label: "Xizmatlar / Loyihalar", count: db.projects.length, icon: FolderKanban },
-    { id: "marketplaces", label: "Birjalar", count: db.marketplaces.length, icon: Briefcase },
-    { id: "socials", label: "Ijtimoiy tarmoqlar", count: db.socials.length, icon: Share2 },
-    { id: "profile", label: "Profil", icon: User },
+    { id: "projects", label: t.tabs.projects, count: db.projects.length, icon: FolderKanban },
+    { id: "marketplaces", label: t.tabs.marketplaces, count: db.marketplaces.length, icon: Briefcase },
+    { id: "socials", label: t.tabs.socials, count: db.socials.length, icon: Share2 },
+    { id: "profile", label: t.tabs.profile, icon: User },
   ];
 
   return (
     <div className="min-h-dvh pb-16">
       {/* Yuqori panel */}
       <header className="sticky top-0 z-30 border-b border-border bg-background/80 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
           <div>
-            <h1 className="text-base font-bold tracking-tight sm:text-lg">Admin Panel</h1>
-            <p className="hidden text-xs text-muted sm:block">
-              Barcha o&apos;zgarishlar darhol <code className="text-[11px]">database.json</code> ga saqlanadi
-            </p>
+            <h1 className="text-base font-bold tracking-tight sm:text-lg">{t.panelTitle}</h1>
+            <p className="hidden text-xs text-muted sm:block">{t.panelSubtitle}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <LanguageToggle locale={locale} />
+
             <Link
               href="/"
               target="_blank"
               className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium transition-colors hover:border-border-hover"
             >
-              Saytni ko&apos;rish
+              <span className="hidden sm:inline">{t.viewSite}</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
             </Link>
 
-            <ThemeToggle />
+            <ThemeToggle
+              lightLabel={dict.common.lightMode}
+              darkLabel={dict.common.darkMode}
+              switchToLight={dict.common.switchToLight}
+              switchToDark={dict.common.switchToDark}
+            />
 
             <form action={logoutAction}>
               <button
                 type="submit"
-                title="Chiqish"
+                title={t.logout}
                 className="inline-flex h-10 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted transition-colors hover:border-red-500/40 hover:text-red-500"
               >
                 <LogOut className="size-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Chiqish</span>
+                <span className="hidden sm:inline">{t.logout}</span>
               </button>
             </form>
           </div>
         </div>
 
         {/* Bo'limlar (4 ta tab) */}
-        <nav aria-label="Admin bo'limlari" className="mx-auto max-w-4xl px-4 sm:px-6">
+        <nav aria-label={t.panelTitle} className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="flex gap-1 overflow-x-auto pb-2.5">
-            {tabs.map((t) => {
-              const Icon = t.icon;
-              const active = tab === t.id;
+            {tabs.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
               return (
                 <button
-                  key={t.id}
+                  key={item.id}
                   type="button"
-                  onClick={() => setTab(t.id)}
+                  onClick={() => setTab(item.id)}
                   className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium transition-all ${
                     active
                       ? "bg-foreground text-background shadow-sm"
@@ -112,14 +128,14 @@ export default function AdminDashboard({ initialDb }: { initialDb: Database }) {
                   }`}
                 >
                   <Icon className="size-3.5" aria-hidden="true" />
-                  <span>{t.label}</span>
-                  {t.count !== undefined && (
+                  <span>{item.label}</span>
+                  {item.count !== undefined && (
                     <span
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
                         active ? "bg-background/20 text-background" : "bg-card text-muted"
                       }`}
                     >
-                      {t.count}
+                      {item.count}
                     </span>
                   )}
                 </button>
@@ -132,16 +148,39 @@ export default function AdminDashboard({ initialDb }: { initialDb: Database }) {
       {/* Asosiy kontent */}
       <main className="mx-auto max-w-4xl px-4 pt-6 sm:px-6">
         {tab === "profile" && (
-          <ProfileForm profile={db.profile} onSaved={handleSaved} onError={handleError} />
+          <ProfileForm
+            profile={db.profile}
+            locale={locale}
+            dict={t}
+            onSaved={handleSaved}
+            onError={handleError}
+          />
         )}
         {tab === "projects" && (
-          <ProjectsManager projects={db.projects} onSaved={handleSaved} onError={handleError} />
+          <ProjectsManager
+            projects={db.projects}
+            locale={locale}
+            dict={t}
+            onSaved={handleSaved}
+            onError={handleError}
+          />
         )}
         {tab === "marketplaces" && (
-          <MarketplacesManager items={db.marketplaces} onSaved={handleSaved} onError={handleError} />
+          <MarketplacesManager
+            items={db.marketplaces}
+            locale={locale}
+            dict={t}
+            onSaved={handleSaved}
+            onError={handleError}
+          />
         )}
         {tab === "socials" && (
-          <SocialsManager items={db.socials} onSaved={handleSaved} onError={handleError} />
+          <SocialsManager
+            items={db.socials}
+            dict={t}
+            onSaved={handleSaved}
+            onError={handleError}
+          />
         )}
       </main>
 

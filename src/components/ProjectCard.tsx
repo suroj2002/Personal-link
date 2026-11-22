@@ -1,15 +1,25 @@
 import { ArrowUpRight } from "lucide-react";
+import { getDict, pickText, type Locale } from "@/lib/i18n";
 import type { ProjectItem } from "@/lib/types";
 import { getTheme } from "@/lib/themes";
 
 /**
  * Xizmat va loyiha kartasi:
- * - O'ziga xos rang mavzusi (border, yuqori gradient chiziq, yumshoq nur, mos teglar)
- * - SHARTLI havola: agar project.projectUrl bo'sh bo'lsa, hech qanday link yoki strelka chiqmaydi;
- *   faqat to'ldirilgan bo'lsa pastda "Loyihani ko'rish ↗" tugmasi ko'rinadi.
+ * - Joriy tilga mos sarlavha va tavsif (fallback bilan)
+ * - O'ziga xos rang mavzusi
+ * - SHARTLI havola: agar project.projectUrl bo'sh bo'lsa, link/tugma chiqmaydi
  */
-export default function ProjectCard({ project }: { project: ProjectItem }) {
+export default function ProjectCard({
+  project,
+  locale,
+}: {
+  project: ProjectItem;
+  locale: Locale;
+}) {
   const theme = getTheme(project.theme);
+  const dict = getDict(locale);
+  const title = pickText(project.title, locale);
+  const description = pickText(project.description, locale);
   const hasUrl = Boolean(project.projectUrl && project.projectUrl.trim().length > 0);
 
   return (
@@ -26,8 +36,8 @@ export default function ProjectCard({ project }: { project: ProjectItem }) {
       />
 
       {/* Sarlavha va tavsif */}
-      <h3 className="text-base font-semibold tracking-tight">{project.title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{project.description}</p>
+      <h3 className="text-base font-semibold tracking-tight">{title}</h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p>
 
       {/* Rangli texnologiya teglari */}
       {project.tags.length > 0 && (
@@ -49,7 +59,7 @@ export default function ProjectCard({ project }: { project: ProjectItem }) {
             rel="noopener noreferrer"
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${theme.button}`}
           >
-            Loyihani ko&apos;rish
+            {dict.home.viewProject}
             <ArrowUpRight className="size-3.5" aria-hidden="true" />
           </a>
         </div>
