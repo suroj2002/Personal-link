@@ -111,7 +111,8 @@
         "Docker"
       ],
       "theme": "blue",
-      "projectUrl": "https://github.com/suroj2002"
+      "projectUrl": "",
+      "showcaseItems": []
     },
     {
       "id": "p-automation",
@@ -132,7 +133,8 @@
         "Docker"
       ],
       "theme": "green",
-      "projectUrl": ""
+      "projectUrl": "",
+      "showcaseItems": []
     },
     {
       "id": "p-web",
@@ -152,7 +154,29 @@
         "Tailwind"
       ],
       "theme": "purple",
-      "projectUrl": ""
+      "projectUrl": "",
+      "showcaseItems": [
+        {
+          "id": "yt-uz-tarjimon",
+          "title": {
+            "uz": "YouTube O'zbekcha Sinxron Tarjimon",
+            "ru": "Синхронный переводчик YouTube на узбекский",
+            "en": "YouTube Real-Time Uzbek Translator"
+          },
+          "description": {
+            "uz": "Chrome Extension (MV3) + Python FastAPI + Gemini AI yordamida YouTube videolarini real vaqtda o'zbek tiliga sinxron dublyaj qiluvchi tizim.",
+            "ru": "Система синхронного дубляжа YouTube-видео на узбекский язык в реальном времени на базе Chrome Extension (MV3), Python FastAPI и Gemini AI.",
+            "en": "Real-time YouTube video dubbing into Uzbek powered by Chrome Extension (MV3), Python FastAPI, Gemini AI, and FFmpeg."
+          },
+          "tags": [
+            "Chrome MV3",
+            "FastAPI",
+            "Gemini AI",
+            "FFmpeg"
+          ],
+          "embedUrl": "/yt-uz-tarjimon.html"
+        }
+      ]
     },
     {
       "id": "p-parsing",
@@ -172,7 +196,8 @@
         "n8n"
       ],
       "theme": "orange",
-      "projectUrl": ""
+      "projectUrl": "",
+      "showcaseItems": []
     }
   ]
 }

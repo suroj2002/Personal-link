@@ -8,7 +8,7 @@ import { getServerLocale } from "@/lib/locale";
 import { sanitizeLocalized, type LocalizedText } from "@/lib/i18n";
 import { findMarketplace, findSocial } from "@/data/catalog";
 import { THEME_IDS } from "@/lib/themes";
-import type { Database, Profile, ProjectItem, ThemeId } from "@/lib/types";
+import type { Database, Profile, ProjectItem, ShowcaseItem, ThemeId } from "@/lib/types";
 
 export interface ActionResult {
   ok: boolean;
@@ -139,10 +139,103 @@ export async function upsertProjectAction(input: Omit<ProjectItem, "id"> & { id?
 
     const db = await updateDb((draft) => {
       const idx = draft.projects.findIndex((p) => p.id === clean.id);
-      if (idx >= 0) draft.projects[idx] = clean;
-      else draft.projects.push(clean);
+      if (idx >= 0) {
+        clean.showcaseItems = draft.projects[idx].showcaseItems ?? [];
+        draft.projects[idx] = clean;
+      } else {
+        clean.showcaseItems = [];
+        draft.projects.push(clean);
+      }
     });
     revalidateAll();
+    revalidatePath(`/loyihalar/${clean.id}`);
+    return { ok: true, db };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Error" };
+  }
+}
+
+export async function upsertShowcaseItemAction(
+  categoryId: string,
+  input: {
+    id?: string;
+    title: LocalizedText;
+    description: LocalizedText;
+    tags: string[];
+    slideHtml?: string;
+    liveUrl?: string;
+  },
+): Promise<ActionResult> {
+  try {
+    await ensureAdmin();
+    const title = sanitizeLocalized(input.title);
+    if (!hasAnyText(title)) {
+      return { ok: false, error: "Kamida bitta tilda loyiha nomini kiriting / Project title required." };
+    }
+
+    const slideHtml = (input.slideHtml ?? "").trim();
+    const liveUrl = sanitizeUrl(input.liveUrl ?? "");
+
+    const db = await updateDb((draft) => {
+      const cat = draft.projects.find((p) => p.id === categoryId);
+      if (!cat) throw new Error("Section not found.");
+      cat.showcaseItems = cat.showcaseItems ?? [];
+
+      if (input.id) {
+        const idx = cat.showcaseItems.findIndex((s) => s.id === input.id);
+        if (idx < 0) throw new Error("Item not found.");
+        const prev = cat.showcaseItems[idx];
+        const nextSlideHtml = slideHtml || prev.slideHtml;
+        const nextEmbedUrl = slideHtml ? undefined : prev.embedUrl;
+        if (!nextSlideHtml && !nextEmbedUrl && !liveUrl) {
+          throw new Error("Kamida slayd HTML fayli yoki loyiha havolasini kiriting.");
+        }
+        cat.showcaseItems[idx] = {
+          id: prev.id,
+          title,
+          description: sanitizeLocalized(input.description),
+          tags: input.tags.map((t) => t.trim()).filter(Boolean),
+          ...(nextSlideHtml ? { slideHtml: nextSlideHtml } : {}),
+          ...(nextEmbedUrl ? { embedUrl: nextEmbedUrl } : {}),
+          ...(liveUrl ? { liveUrl } : {}),
+        };
+      } else {
+        if (!slideHtml && !liveUrl) {
+          throw new Error("Kamida slayd HTML fayli yoki loyiha havolasini kiriting.");
+        }
+        const item: ShowcaseItem = {
+          id: `item-${randomUUID().slice(0, 8)}`,
+          title,
+          description: sanitizeLocalized(input.description),
+          tags: input.tags.map((t) => t.trim()).filter(Boolean),
+          ...(slideHtml ? { slideHtml } : {}),
+          ...(liveUrl ? { liveUrl } : {}),
+        };
+        cat.showcaseItems.push(item);
+      }
+    });
+    revalidateAll();
+    revalidatePath(`/loyihalar/${categoryId}`);
+    return { ok: true, db };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Error" };
+  }
+}
+
+export async function deleteShowcaseItemAction(
+  categoryId: string,
+  itemId: string,
+): Promise<ActionResult> {
+  try {
+    await ensureAdmin();
+    const db = await updateDb((draft) => {
+      const cat = draft.projects.find((p) => p.id === categoryId);
+      if (cat && cat.showcaseItems) {
+        cat.showcaseItems = cat.showcaseItems.filter((s) => s.id !== itemId);
+      }
+    });
+    revalidateAll();
+    revalidatePath(`/loyihalar/${categoryId}`);
     return { ok: true, db };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Error" };

@@ -1,11 +1,16 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { ArrowUpRight, Check, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowUpRight, Check, FileCode2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
 import { LOCALES, pickText, type Dictionary, type Locale, type LocalizedText } from "@/lib/i18n";
-import type { Database, ProjectItem, ThemeId } from "@/lib/types";
+import type { Database, ProjectItem, ShowcaseItem, ThemeId } from "@/lib/types";
 import { getTheme, THEME_IDS, THEMES } from "@/lib/themes";
-import { deleteProjectAction, upsertProjectAction } from "@/app/admin/actions";
+import {
+  deleteProjectAction,
+  deleteShowcaseItemAction,
+  upsertProjectAction,
+  upsertShowcaseItemAction,
+} from "@/app/admin/actions";
 import LangTabs from "./LangTabs";
 
 interface ProjectsManagerProps {
@@ -25,6 +30,18 @@ interface Draft {
   projectUrl: string;
 }
 
+interface ShowcaseDraft {
+  id?: string;
+  categoryId: string;
+  categoryTitle: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  tagsText: string;
+  liveUrl: string;
+  slideHtml: string;
+  fileName: string;
+}
+
 const emptyText = (): LocalizedText => ({ uz: "", ru: "", en: "" });
 
 const inputCls =
@@ -39,6 +56,10 @@ export default function ProjectsManager({
 }: ProjectsManagerProps) {
   const [editing, setEditing] = useState<Draft | null>(null);
   const [editLang, setEditLang] = useState<Locale>(locale);
+
+  const [showcaseDraft, setShowcaseDraft] = useState<ShowcaseDraft | null>(null);
+  const [showcaseLang, setShowcaseLang] = useState<Locale>(locale);
+
   const [pending, startTransition] = useTransition();
   const t = dict.projects;
 
@@ -102,6 +123,79 @@ export default function ProjectsManager({
     });
   };
 
+  const openAddShowcase = (p: ProjectItem) => {
+    setShowcaseLang(locale);
+    setShowcaseDraft({
+      categoryId: p.id,
+      categoryTitle: pickText(p.title, locale),
+      title: emptyText(),
+      description: emptyText(),
+      tagsText: "",
+      liveUrl: "",
+      slideHtml: "",
+      fileName: "",
+    });
+  };
+
+  const openEditShowcase = (p: ProjectItem, item: ShowcaseItem) => {
+    setShowcaseLang(locale);
+    setShowcaseDraft({
+      id: item.id,
+      categoryId: p.id,
+      categoryTitle: pickText(p.title, locale),
+      title: { ...item.title },
+      description: { ...item.description },
+      tagsText: item.tags.join(", "),
+      liveUrl: item.liveUrl ?? "",
+      slideHtml: item.slideHtml ?? "",
+      fileName: item.embedUrl ? t.existingStaticSlide : "",
+    });
+  };
+
+  const handleSlideFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !showcaseDraft) return;
+    const text = await file.text();
+    setShowcaseDraft({ ...showcaseDraft, slideHtml: text, fileName: file.name });
+  };
+
+  const handleSaveShowcase = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!showcaseDraft) return;
+    startTransition(async () => {
+      const tags = showcaseDraft.tagsText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const res = await upsertShowcaseItemAction(showcaseDraft.categoryId, {
+        id: showcaseDraft.id,
+        title: showcaseDraft.title,
+        description: showcaseDraft.description,
+        tags,
+        slideHtml: showcaseDraft.slideHtml,
+        liveUrl: showcaseDraft.liveUrl,
+      });
+      if (res.ok && res.db) {
+        onSaved(res.db, showcaseDraft.id ? t.showcaseUpdatedMsg : t.showcaseAddedMsg);
+        setShowcaseDraft(null);
+      } else {
+        onError(res.error ?? dict.errors.saveFailed);
+      }
+    });
+  };
+
+  const handleDeleteShowcase = (categoryId: string, itemId: string, title: string) => {
+    if (!confirm(`"${title}" ${t.confirmDeleteShowcase}`)) return;
+    startTransition(async () => {
+      const res = await deleteShowcaseItemAction(categoryId, itemId);
+      if (res.ok && res.db) {
+        onSaved(res.db, t.showcaseDeletedMsg);
+      } else {
+        onError(res.error ?? dict.errors.deleteFailed);
+      }
+    });
+  };
+
   return (
     <div className="space-y-6">
       {/* Sarlavha va qo'shish tugmasi */}
@@ -121,7 +215,7 @@ export default function ProjectsManager({
         </button>
       </div>
 
-      {/* Qo'shish / tahrirlash formasi */}
+      {/* Bo'lim kartasini qo'shish / tahrirlash formasi */}
       {editing && (
         <form
           onSubmit={handleSave}
@@ -262,6 +356,149 @@ export default function ProjectsManager({
         </form>
       )}
 
+      {/* Slayd / Loyiha yuklash va tahrirlash formasi (3 tilda) */}
+      {showcaseDraft && (
+        <form
+          onSubmit={handleSaveShowcase}
+          className="rounded-2xl border border-sky-500/40 bg-card p-5 shadow-lg sm:p-6 animate-fade-up"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">
+              {showcaseDraft.id
+                ? `"${pickText(showcaseDraft.title, locale)}" ${t.editShowcaseTitle}`
+                : `"${showcaseDraft.categoryTitle}" ${t.addShowcaseTitle}`}
+            </h3>
+            <div className="flex items-center gap-2">
+              <LangTabs
+                value={showcaseLang}
+                onChange={setShowcaseLang}
+                filled={{
+                  uz: Boolean(showcaseDraft.title.uz.trim()),
+                  ru: Boolean(showcaseDraft.title.ru.trim()),
+                  en: Boolean(showcaseDraft.title.en.trim()),
+                }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowcaseDraft(null)}
+                aria-label={dict.actions.cancel}
+                className="rounded-lg p-1 text-muted hover:bg-card-hover hover:text-foreground"
+              >
+                <X className="size-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted">
+                {t.showcaseName} ({showcaseLang.toUpperCase()}) *
+              </label>
+              <input
+                value={showcaseDraft.title[showcaseLang]}
+                onChange={(e) =>
+                  setShowcaseDraft({
+                    ...showcaseDraft,
+                    title: { ...showcaseDraft.title, [showcaseLang]: e.target.value },
+                  })
+                }
+                placeholder={t.showcaseNamePlaceholder}
+                className={inputCls}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted">{t.showcaseUrl}</label>
+              <input
+                value={showcaseDraft.liveUrl}
+                onChange={(e) => setShowcaseDraft({ ...showcaseDraft, liveUrl: e.target.value })}
+                placeholder="https://..."
+                className={inputCls}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-medium text-muted">
+                {t.showcaseDesc} ({showcaseLang.toUpperCase()})
+              </label>
+              <textarea
+                rows={2}
+                value={showcaseDraft.description[showcaseLang]}
+                onChange={(e) =>
+                  setShowcaseDraft({
+                    ...showcaseDraft,
+                    description: {
+                      ...showcaseDraft.description,
+                      [showcaseLang]: e.target.value,
+                    },
+                  })
+                }
+                placeholder={t.showcaseDescPlaceholder}
+                className={inputCls}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1.5 block text-xs font-medium text-muted">{t.showcaseTags}</label>
+              <input
+                value={showcaseDraft.tagsText}
+                onChange={(e) => setShowcaseDraft({ ...showcaseDraft, tagsText: e.target.value })}
+                placeholder={t.showcaseTagsPlaceholder}
+                className={inputCls}
+              />
+            </div>
+
+            <div className="sm:col-span-2 space-y-2">
+              <label className="block text-xs font-medium text-muted">{t.slideFileLabel}</label>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-border bg-background px-4 py-2.5 text-xs font-medium hover:border-sky-500">
+                <Upload className="size-4 text-sky-500" />
+                <span>
+                  {showcaseDraft.fileName
+                    ? `${t.slideFileUploaded} ${showcaseDraft.fileName}`
+                    : t.slideFileChoose}
+                </span>
+                <input
+                  type="file"
+                  accept=".html,.htm,text/html"
+                  onChange={handleSlideFile}
+                  className="hidden"
+                />
+              </label>
+              <textarea
+                rows={4}
+                value={showcaseDraft.slideHtml}
+                onChange={(e) => setShowcaseDraft({ ...showcaseDraft, slideHtml: e.target.value })}
+                placeholder={
+                  showcaseDraft.id ? t.slideHtmlPlaceholderEdit : t.slideHtmlPlaceholderNew
+                }
+                className={`${inputCls} font-mono text-xs`}
+              />
+            </div>
+          </div>
+
+          <div className="mt-5 flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setShowcaseDraft(null)}
+              className="rounded-xl border border-border px-4 py-2 text-xs font-medium text-muted hover:text-foreground"
+            >
+              {dict.actions.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={pending}
+              className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-700 disabled:opacity-50"
+            >
+              {pending
+                ? dict.actions.saving
+                : showcaseDraft.id
+                  ? t.updateBtn
+                  : t.addToSectionBtn}
+            </button>
+          </div>
+        </form>
+      )}
+
       {/* Mavjud kartalar ro'yxati */}
       {projects.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted">
@@ -285,7 +522,6 @@ export default function ProjectsManager({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-semibold">{displayTitle}</h3>
-                    {/* Qaysi tillar to'ldirilgani */}
                     <div className="mt-1 flex gap-1">
                       {LOCALES.map((l) => {
                         const ok = Boolean(p.title[l.id]?.trim());
@@ -338,14 +574,68 @@ export default function ProjectsManager({
                   </ul>
                 )}
 
-                <div className="mt-3 border-t border-border/60 pt-2.5 text-[11px]">
-                  {hasUrl ? (
+                {hasUrl && (
+                  <div className="mt-2 text-[11px] text-muted">
                     <span className="inline-flex items-center gap-1 text-foreground/80">
                       <ArrowUpRight className="size-3" />
                       {t.linkPrefix} <span className="truncate max-w-[200px] text-muted">{p.projectUrl}</span>
                     </span>
-                  ) : (
-                    <span className="text-muted/70">{t.noLinkNote}</span>
+                  </div>
+                )}
+
+                {/* Yuklangan loyihalar (Showcase) boshqaruvi */}
+                <div className="mt-3 space-y-2 border-t border-border/60 pt-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-muted">
+                      {t.uploadedCount} {p.showcaseItems?.length ?? 0}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => openAddShowcase(p)}
+                      className="inline-flex items-center gap-1 rounded-lg bg-sky-600/10 px-2.5 py-1 text-[11px] font-semibold text-sky-600 hover:bg-sky-600/20"
+                    >
+                      <Plus className="size-3" />
+                      {t.addShowcase}
+                    </button>
+                  </div>
+
+                  {p.showcaseItems && p.showcaseItems.length > 0 && (
+                    <ul className="space-y-1.5">
+                      {p.showcaseItems.map((item) => {
+                        const itemTitle = pickText(item.title, locale);
+                        return (
+                          <li
+                            key={item.id}
+                            className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/60 px-2.5 py-1.5"
+                          >
+                            <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-medium">
+                              <FileCode2 className="size-3.5 shrink-0 text-sky-500" />
+                              <span className="truncate">{itemTitle}</span>
+                            </span>
+                            <div className="flex shrink-0 items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => openEditShowcase(p, item)}
+                                disabled={pending}
+                                className="rounded p-1 text-muted hover:bg-card hover:text-foreground"
+                                aria-label={dict.actions.edit}
+                              >
+                                <Pencil className="size-3" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteShowcase(p.id, item.id, itemTitle)}
+                                disabled={pending}
+                                className="rounded p-1 text-muted hover:bg-red-500/10 hover:text-red-500"
+                                aria-label={dict.actions.delete}
+                              >
+                                <Trash2 className="size-3" />
+                              </button>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
                   )}
                 </div>
               </div>

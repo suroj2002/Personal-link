@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { getDict, pickText, type Locale } from "@/lib/i18n";
 import type { ProjectItem } from "@/lib/types";
@@ -5,9 +6,9 @@ import { getTheme } from "@/lib/themes";
 
 /**
  * Xizmat va loyiha kartasi:
- * - Joriy tilga mos sarlavha va tavsif (fallback bilan)
- * - O'ziga xos rang mavzusi
- * - SHARTLI havola: agar project.projectUrl bo'sh bo'lsa, link/tugma chiqmaydi
+ * - Joriy tilga mos sarlavha va tavsif
+ * - Agar bo'lim ichida yuklangan loyihalar (showcaseItems) bo'lsa -> /loyihalar/[id] sahifasiga o'tadi
+ * - Aks holda agar projectUrl bo'lsa -> "Loyihani ko'rish ↗" havolasi chiqadi
  */
 export default function ProjectCard({
   project,
@@ -20,26 +21,26 @@ export default function ProjectCard({
   const dict = getDict(locale);
   const title = pickText(project.title, locale);
   const description = pickText(project.description, locale);
-  const hasUrl = Boolean(project.projectUrl && project.projectUrl.trim().length > 0);
+  const count = project.showcaseItems?.length ?? 0;
+  const hasProjects = count > 0;
+  const hasUrl = !hasProjects && Boolean(project.projectUrl && project.projectUrl.trim().length > 0);
 
-  return (
+  const cardContent = (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-200 ease-out hover:-translate-y-0.5 animate-fade-up ${theme.border}`}
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-200 ease-out animate-fade-up ${
+        hasProjects ? "cursor-pointer hover:-translate-y-0.5" : "hover:-translate-y-0.5"
+      } ${theme.border}`}
     >
-      {/* Yuqoridagi ingichka rangli gradient chiziq */}
       <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${theme.bar}`} />
 
-      {/* Burchakdagi yumshoq atmosfera nuri */}
       <div
         aria-hidden="true"
         className={`pointer-events-none absolute -top-10 -right-10 size-28 rounded-full opacity-[0.07] blur-2xl transition-opacity duration-300 group-hover:opacity-[0.15] ${theme.glow}`}
       />
 
-      {/* Sarlavha va tavsif */}
       <h3 className="text-base font-semibold tracking-tight">{title}</h3>
       <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p>
 
-      {/* Rangli texnologiya teglari */}
       {project.tags.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-1.5">
           {project.tags.map((tag) => (
@@ -50,7 +51,17 @@ export default function ProjectCard({
         </ul>
       )}
 
-      {/* SHARTLI "Loyihani ko'rish ↗" tugmasi — faqat projectUrl mavjud bo'lganda */}
+      {hasProjects && (
+        <div className="mt-4 border-t border-border/60 pt-3">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${theme.button}`}
+          >
+            {dict.home.projectsLabel} ({count})
+            <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </span>
+        </div>
+      )}
+
       {hasUrl && (
         <div className="mt-4 border-t border-border/60 pt-3">
           <a
@@ -65,5 +76,15 @@ export default function ProjectCard({
         </div>
       )}
     </article>
+  );
+
+  if (!hasProjects) {
+    return cardContent;
+  }
+
+  return (
+    <Link href={`/loyihalar/${project.id}`} className="block h-full focus:outline-none">
+      {cardContent}
+    </Link>
   );
 }

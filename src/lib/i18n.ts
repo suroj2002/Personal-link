@@ -76,10 +76,17 @@ export interface Dictionary {
     techStack: string;
     servicesAndProjects: string;
     viewProject: string;
+    projectsLabel: string;
     rightsReserved: string;
     adminLink: string;
     socialsNav: string;
     linksNav: string;
+  };
+  showcase: {
+    backHome: string;
+    projectsSuffix: string;
+    openSite: string;
+    openSlide: string;
   };
   admin: {
     loginTitle: string;
@@ -154,6 +161,29 @@ export interface Dictionary {
       savedMsg: string;
       updatedMsg: string;
       deletedMsg: string;
+      uploadedCount: string;
+      addShowcase: string;
+      editShowcaseTitle: string;
+      addShowcaseTitle: string;
+      showcaseName: string;
+      showcaseNamePlaceholder: string;
+      showcaseUrl: string;
+      showcaseDesc: string;
+      showcaseDescPlaceholder: string;
+      showcaseTags: string;
+      showcaseTagsPlaceholder: string;
+      slideFileLabel: string;
+      slideFileUploaded: string;
+      slideFileChoose: string;
+      slideHtmlPlaceholderNew: string;
+      slideHtmlPlaceholderEdit: string;
+      existingStaticSlide: string;
+      updateBtn: string;
+      addToSectionBtn: string;
+      showcaseAddedMsg: string;
+      showcaseUpdatedMsg: string;
+      showcaseDeletedMsg: string;
+      confirmDeleteShowcase: string;
     };
     marketplaces: {
       title: string;
@@ -211,10 +241,17 @@ const UZ: Dictionary = {
     techStack: "Texnologiyalar",
     servicesAndProjects: "Xizmatlar va Loyihalar",
     viewProject: "Loyihani ko'rish",
+    projectsLabel: "Loyihalar",
     rightsReserved: "Barcha huquqlar himoyalangan.",
     adminLink: "Boshqaruv",
     socialsNav: "Ijtimoiy tarmoqlar",
     linksNav: "Aloqa va frilans birjalari",
+  },
+  showcase: {
+    backHome: "Bosh sahifaga qaytish",
+    projectsSuffix: "Loyihalar",
+    openSite: "Saytni ochish",
+    openSlide: "Slaydni to'liq ochish",
   },
   admin: {
     loginTitle: "Admin panelga kirish",
@@ -289,6 +326,29 @@ const UZ: Dictionary = {
       savedMsg: "Yangi xizmat/loyiha qo'shildi",
       updatedMsg: "Karta yangilandi",
       deletedMsg: "Karta o'chirildi",
+      uploadedCount: "Yuklangan loyihalar:",
+      addShowcase: "Slayd / loyiha qo'shish",
+      editShowcaseTitle: "loyihasini tahrirlash",
+      addShowcaseTitle: "bo'limiga slayd / loyiha qo'shish",
+      showcaseName: "Loyiha nomi",
+      showcaseNamePlaceholder: "Masalan: YouTube O'zbekcha Tarjimon",
+      showcaseUrl: "Loyiha havolasi (ixtiyoriy)",
+      showcaseDesc: "Qisqa tavsif",
+      showcaseDescPlaceholder: "Loyiha nima qiladi va qanday natija beradi...",
+      showcaseTags: "Texnologiyalar (vergul bilan)",
+      showcaseTagsPlaceholder: "Next.js, FastAPI, AI",
+      slideFileLabel: "Slayd karusel HTML faylini yuklang (.html) yoki kodini kiriting",
+      slideFileUploaded: "Yuklandi:",
+      slideFileChoose: "HTML fayl tanlash (.html)",
+      slideHtmlPlaceholderNew: "Yoki slayd HTML kodini shu yerga tashlang...",
+      slideHtmlPlaceholderEdit: "Mavjud slaydni saqlab qolish uchun bo'sh qoldiring yoki yangi HTML tashlang...",
+      existingStaticSlide: "Mavjud statik slayd",
+      updateBtn: "Yangilash",
+      addToSectionBtn: "Bo'limga qo'shish",
+      showcaseAddedMsg: "Slayd / loyiha bo'limga qo'shildi",
+      showcaseUpdatedMsg: "Loyiha yangilandi",
+      showcaseDeletedMsg: "Loyiha o'chirildi",
+      confirmDeleteShowcase: "loyihasini o'chirishni xohlaysizmi?",
     },
     marketplaces: {
       title: "Frilans birjalari",
@@ -346,10 +406,17 @@ const RU: Dictionary = {
     techStack: "Технологии",
     servicesAndProjects: "Услуги и Проекты",
     viewProject: "Смотреть проект",
+    projectsLabel: "Проекты",
     rightsReserved: "Все права защищены.",
     adminLink: "Управление",
     socialsNav: "Социальные сети",
     linksNav: "Контакты и фриланс-биржи",
+  },
+  showcase: {
+    backHome: "Вернуться на главную",
+    projectsSuffix: "Проекты",
+    openSite: "Открыть сайт",
+    openSlide: "Открыть слайд полностью",
   },
   admin: {
     loginTitle: "Вход в админ-панель",
@@ -424,6 +491,29 @@ const RU: Dictionary = {
       savedMsg: "Услуга/проект добавлен",
       updatedMsg: "Карточка обновлена",
       deletedMsg: "Карточка удалена",
+      uploadedCount: "Загруженные проекты:",
+      addShowcase: "Добавить слайд / проект",
+      editShowcaseTitle: "— редактировать проект",
+      addShowcaseTitle: "— добавить слайд / проект",
+      showcaseName: "Название проекта",
+      showcaseNamePlaceholder: "Например: Переводчик YouTube на узбекский",
+      showcaseUrl: "Ссылка на проект (необязательно)",
+      showcaseDesc: "Краткое описание",
+      showcaseDescPlaceholder: "Что делает проект и какой даёт результат...",
+      showcaseTags: "Технологии (через запятую)",
+      showcaseTagsPlaceholder: "Next.js, FastAPI, AI",
+      slideFileLabel: "Загрузите HTML-файл слайда (.html) или вставьте код",
+      slideFileUploaded: "Загружено:",
+      slideFileChoose: "Выбрать HTML-файл (.html)",
+      slideHtmlPlaceholderNew: "Или вставьте HTML-код слайда сюда...",
+      slideHtmlPlaceholderEdit: "Оставьте пустым, чтобы сохранить текущий слайд, или вставьте новый HTML...",
+      existingStaticSlide: "Текущий статический слайд",
+      updateBtn: "Обновить",
+      addToSectionBtn: "Добавить в раздел",
+      showcaseAddedMsg: "Слайд / проект добавлен в раздел",
+      showcaseUpdatedMsg: "Проект обновлён",
+      showcaseDeletedMsg: "Проект удалён",
+      confirmDeleteShowcase: "— удалить этот проект?",
     },
     marketplaces: {
       title: "Фриланс-биржи",
@@ -481,10 +571,17 @@ const EN: Dictionary = {
     techStack: "Tech Stack",
     servicesAndProjects: "Services & Projects",
     viewProject: "View project",
+    projectsLabel: "Projects",
     rightsReserved: "All rights reserved.",
     adminLink: "Admin",
     socialsNav: "Social networks",
     linksNav: "Contact & freelance platforms",
+  },
+  showcase: {
+    backHome: "Back to home",
+    projectsSuffix: "Projects",
+    openSite: "Open site",
+    openSlide: "Open full slide",
   },
   admin: {
     loginTitle: "Admin Sign In",
@@ -559,6 +656,29 @@ const EN: Dictionary = {
       savedMsg: "Service/project added",
       updatedMsg: "Card updated",
       deletedMsg: "Card deleted",
+      uploadedCount: "Uploaded projects:",
+      addShowcase: "Add slide / project",
+      editShowcaseTitle: "— edit project",
+      addShowcaseTitle: "— add slide / project",
+      showcaseName: "Project name",
+      showcaseNamePlaceholder: "e.g. YouTube Uzbek Translator",
+      showcaseUrl: "Project URL (optional)",
+      showcaseDesc: "Short description",
+      showcaseDescPlaceholder: "What the project does and the value it delivers...",
+      showcaseTags: "Technologies (comma-separated)",
+      showcaseTagsPlaceholder: "Next.js, FastAPI, AI",
+      slideFileLabel: "Upload slide carousel HTML (.html) or paste HTML code",
+      slideFileUploaded: "Uploaded:",
+      slideFileChoose: "Choose HTML file (.html)",
+      slideHtmlPlaceholderNew: "Or paste slide HTML code here...",
+      slideHtmlPlaceholderEdit: "Leave empty to keep the existing slide, or paste new HTML...",
+      existingStaticSlide: "Existing static slide",
+      updateBtn: "Update",
+      addToSectionBtn: "Add to section",
+      showcaseAddedMsg: "Slide / project added to section",
+      showcaseUpdatedMsg: "Project updated",
+      showcaseDeletedMsg: "Project deleted",
+      confirmDeleteShowcase: "— delete this project?",
     },
     marketplaces: {
       title: "Freelance Platforms",

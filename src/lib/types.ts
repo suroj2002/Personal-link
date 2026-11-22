@@ -43,6 +43,20 @@ export interface MarketplaceItem {
   url: string;
 }
 
+/** Bo'lim ichidagi alohida loyiha / slayd */
+export interface ShowcaseItem {
+  id: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  tags: string[];
+  /** Yuklangan slayd karusel HTML kodi */
+  slideHtml?: string;
+  /** Statik slayd sahifasi (masalan, /yt-uz-tarjimon.html) */
+  embedUrl?: string;
+  /** Haqiqiy loyiha havolasi (ixtiyoriy) */
+  liveUrl?: string;
+}
+
 /** Xizmat / loyiha kartasi */
 export interface ProjectItem {
   id: string;
@@ -52,6 +66,8 @@ export interface ProjectItem {
   theme: ThemeId;
   /** Bo'sh bo'lsa — "Loyihani ko'rish" tugmasi chiqmaydi */
   projectUrl: string;
+  /** Bo'lim ichida yuklangan loyihalar; bo'sh bo'lsa projectUrl yoki oddiy karta chiqadi */
+  showcaseItems?: ShowcaseItem[];
 }
 
 export interface Database {

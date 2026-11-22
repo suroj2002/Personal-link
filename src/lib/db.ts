@@ -1,14 +1,33 @@
-import { promises as fs } from "fs";
+import fsSync, { promises as fs } from "fs";
 import path from "path";
 import { normalizeText, type TextValue } from "./i18n";
 import type { Database } from "./types";
 
 /**
- * Lokal JSON "ma'lumotlar bazasi" bilan ishlash.
- * Faqat serverda (Server Components / Server Actions) chaqiriladi.
+ * Lokal / Railway Volume JSON "ma'lumotlar bazasi" bilan ishlash.
+ * Railway'da /data Volume ulangan bo'lsa, ma'lumotlar /data/database.json da saqlanadi
+ * (redeploy paytida o'chib ketmaydi). Aks holda src/data/database.json ishlatiladi.
  */
 
-const DB_PATH = path.join(process.cwd(), "src", "data", "database.json");
+const SEED_PATH = path.join(process.cwd(), "src", "data", "database.json");
+
+function resolveDbPath(): string {
+  if (process.env.DATABASE_FILE) return process.env.DATABASE_FILE;
+  if (fsSync.existsSync("/data")) return "/data/database.json";
+  return SEED_PATH;
+}
+
+const DB_PATH = resolveDbPath();
+
+interface RawShowcaseItem {
+  id: string;
+  title: TextValue;
+  description: TextValue;
+  tags: string[];
+  slideHtml?: string;
+  embedUrl?: string;
+  liveUrl?: string;
+}
 
 interface RawDatabase {
   profile: {
@@ -41,6 +60,7 @@ interface RawDatabase {
     tags: string[];
     theme: Database["projects"][number]["theme"];
     projectUrl: string;
+    showcaseItems?: RawShowcaseItem[];
   }[];
 }
 
@@ -68,14 +88,31 @@ function normalizeDatabase(raw: RawDatabase): Database {
       ...p,
       title: normalizeText(p.title),
       description: normalizeText(p.description),
+      showcaseItems: (p.showcaseItems ?? []).map((s) => ({
+        ...s,
+        title: normalizeText(s.title),
+        description: normalizeText(s.description),
+      })),
     })),
   };
 }
 
-/** Bazani o'qish */
+/** Bazani o'qish; Volume bo'sh bo'lsa boshlang'ich seed fayldan ko'chiradi */
 export async function readDb(): Promise<Database> {
-  const raw = await fs.readFile(DB_PATH, "utf-8");
-  return normalizeDatabase(JSON.parse(raw) as RawDatabase);
+  try {
+    const raw = await fs.readFile(DB_PATH, "utf-8");
+    return normalizeDatabase(JSON.parse(raw) as RawDatabase);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === "ENOENT" && DB_PATH !== SEED_PATH) {
+      const seedRaw = await fs.readFile(SEED_PATH, "utf-8");
+      const db = normalizeDatabase(JSON.parse(seedRaw) as RawDatabase);
+      await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
+      await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2) + "\n", "utf-8");
+      return db;
+    }
+    throw err;
+  }
 }
 
 /**
@@ -86,19 +123,18 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Bazani o'zgartirish: joriy holatni oladi, mutator funksiyani qo'llaydi va saqlaydi.
- * Fayl avval vaqtinchalik faylga yoziladi, so'ng almashtiriladi (atomik yozish) —
- * jarayon uzilib qolsa ham baza buzilmaydi.
+ * Fayl avval vaqtinchalik faylga yoziladi, so'ng almashtiriladi (atomik yozish).
  */
 export function updateDb(mutator: (db: Database) => void | Promise<void>): Promise<Database> {
   const task = queue.then(async () => {
     const db = await readDb();
     await mutator(db);
+    await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
     const tmp = `${DB_PATH}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 2) + "\n", "utf-8");
     await fs.rename(tmp, DB_PATH);
     return db;
   });
-  // Xato bo'lsa ham navbat to'xtab qolmasin
   queue = task.catch(() => undefined);
   return task;
 }
