@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { ArrowUpRight, Check, FileCode2, Pencil, Plus, Trash2, Upload, X } from "lucide-react";
-import { LOCALES, pickText, type Dictionary, type Locale, type LocalizedText } from "@/lib/i18n";
-import type { Database, ProjectItem, ShowcaseItem, ThemeId } from "@/lib/types";
+import { formatProjectPrice, LOCALES, pickText, type Dictionary, type Locale, type LocalizedText } from "@/lib/i18n";
+import type { Database, ProjectItem, ProjectPricing, ShowcaseItem, ThemeId } from "@/lib/types";
 import { getTheme, THEME_IDS, THEMES } from "@/lib/themes";
 import {
   deleteProjectAction,
@@ -28,6 +28,7 @@ interface Draft {
   tagsText: string;
   theme: ThemeId;
   projectUrl: string;
+  pricing: ProjectPricing;
 }
 
 interface ShowcaseDraft {
@@ -76,6 +77,7 @@ export default function ProjectsManager({
       tagsText: "",
       theme: "blue",
       projectUrl: "",
+      pricing: { usd: "", uz: "", ru: "" },
     });
   };
 
@@ -88,6 +90,11 @@ export default function ProjectsManager({
       tagsText: p.tags.join(", "),
       theme: p.theme,
       projectUrl: p.projectUrl,
+      pricing: {
+        usd: p.pricing?.usd ?? "",
+        uz: p.pricing?.uz ?? "",
+        ru: p.pricing?.ru ?? "",
+      },
     });
   };
 
@@ -106,6 +113,7 @@ export default function ProjectsManager({
         tags,
         theme: editing.theme,
         projectUrl: editing.projectUrl,
+        pricing: editing.pricing,
       });
       if (res.ok && res.db) {
         onSaved(res.db, editing.id ? t.updatedMsg : t.savedMsg);
@@ -344,6 +352,66 @@ export default function ProjectsManager({
                 placeholder={t.fieldUrlPlaceholder}
                 className={inputCls}
               />
+            </div>
+
+            {/* Taxminiy narx oralig'i ($ + lokal valyutalar) */}
+            <div className="sm:col-span-2 rounded-2xl border border-border/80 bg-background/40 p-4">
+              <span className="mb-3 block text-xs font-semibold text-foreground/90">
+                {t.pricingTitle}
+              </span>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div>
+                  <label htmlFor="pr-usd" className="mb-1 block text-[11px] font-medium text-muted">
+                    {t.pricingUsd}
+                  </label>
+                  <input
+                    id="pr-usd"
+                    value={editing.pricing.usd}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        pricing: { ...editing.pricing, usd: e.target.value },
+                      })
+                    }
+                    placeholder={t.pricingUsdPlaceholder}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pr-uz" className="mb-1 block text-[11px] font-medium text-muted">
+                    {t.pricingUz}
+                  </label>
+                  <input
+                    id="pr-uz"
+                    value={editing.pricing.uz ?? ""}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        pricing: { ...editing.pricing, uz: e.target.value },
+                      })
+                    }
+                    placeholder={t.pricingUzPlaceholder}
+                    className={inputCls}
+                  />
+                </div>
+                <div>
+                  <label htmlFor="pr-ru" className="mb-1 block text-[11px] font-medium text-muted">
+                    {t.pricingRu}
+                  </label>
+                  <input
+                    id="pr-ru"
+                    value={editing.pricing.ru ?? ""}
+                    onChange={(e) =>
+                      setEditing({
+                        ...editing,
+                        pricing: { ...editing.pricing, ru: e.target.value },
+                      })
+                    }
+                    placeholder={t.pricingRuPlaceholder}
+                    className={inputCls}
+                  />
+                </div>
+              </div>
             </div>
 
             {/* Rang mavzusi palitrasi */}
@@ -619,6 +687,7 @@ export default function ProjectsManager({
             const hasUrl = Boolean(p.projectUrl?.trim());
             const displayTitle = pickText(p.title, locale);
             const displayDesc = pickText(p.description, locale);
+            const price = formatProjectPrice(p.pricing, locale);
 
             return (
               <div
@@ -680,6 +749,15 @@ export default function ProjectsManager({
                       </li>
                     ))}
                   </ul>
+                )}
+
+                {price && (
+                  <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 text-xs">
+                    <span className="font-semibold text-foreground">{price.usd}</span>
+                    {price.local && (
+                      <span className="text-[11px] text-muted">({price.local})</span>
+                    )}
+                  </div>
                 )}
 
                 {hasUrl && (

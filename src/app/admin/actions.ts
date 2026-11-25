@@ -128,6 +128,11 @@ export async function upsertProjectAction(input: Omit<ProjectItem, "id"> & { id?
     }
 
     const theme: ThemeId = THEME_IDS.includes(input.theme) ? input.theme : "blue";
+    const usd = input.pricing?.usd?.trim() ?? "";
+    const uz = input.pricing?.uz?.trim() ?? "";
+    const ru = input.pricing?.ru?.trim() ?? "";
+    const hasPricing = Boolean(usd || uz || ru);
+
     const clean: ProjectItem = {
       id: input.id || `p-${randomUUID().slice(0, 8)}`,
       title,
@@ -135,6 +140,15 @@ export async function upsertProjectAction(input: Omit<ProjectItem, "id"> & { id?
       tags: input.tags.map((t) => t.trim()).filter(Boolean),
       theme,
       projectUrl: sanitizeUrl(input.projectUrl),
+      ...(hasPricing
+        ? {
+            pricing: {
+              usd,
+              ...(uz ? { uz } : {}),
+              ...(ru ? { ru } : {}),
+            },
+          }
+        : {}),
     };
 
     const db = await updateDb((draft) => {

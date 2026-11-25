@@ -41,8 +41,19 @@ const EMBED_CSS = `
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
-    padding-top: 1.5rem !important;
-    padding-bottom: 1.5rem !important;
+    padding: 1.15rem 1.5rem !important;
+  }
+  body > main > header,
+  body > main > footer {
+    padding: 0.65rem 1.25rem !important;
+  }
+  #carousel-track h1 {
+    font-size: clamp(1.3rem, 2.5vw, 2.05rem) !important;
+    line-height: 1.15 !important;
+  }
+  #carousel-track h2 {
+    font-size: clamp(1.1rem, 2vw, 1.45rem) !important;
+    line-height: 1.2 !important;
   }
   .grid-cols-3 > div {
     display: flex;
@@ -177,7 +188,12 @@ const EMBED_CSS = `
 export default function SlideFrame({ title, src, srcDoc }: SlideFrameProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const cleanupRef = useRef<(() => void) | null>(null);
-  const [height, setHeight] = useState<number>(560);
+  const [height, setHeight] = useState<number>(520);
+  const [loading, setLoading] = useState<boolean>(false);
+
+  useEffect(() => {
+    setLoading(true);
+  }, [src, srcDoc]);
 
   const syncTheme = useCallback(() => {
     const doc = iframeRef.current?.contentDocument;
@@ -235,6 +251,7 @@ export default function SlideFrame({ title, src, srcDoc }: SlideFrameProps) {
     }
 
     syncSize();
+    setLoading(false);
 
     // Tailwind Play CDN CSS yaratib bo'lishi uchun qayta o'lchash
     const t1 = setTimeout(syncSize, 120);
@@ -284,7 +301,9 @@ export default function SlideFrame({ title, src, srcDoc }: SlideFrameProps) {
         onLoad={handleLoad}
         scrolling="no"
         style={{ height: `${height}px` }}
-        className="block w-full border-0 transition-[height] duration-200 ease-out"
+        className={`block w-full border-0 transition-[height,opacity] duration-200 ease-out ${
+          loading ? "opacity-75" : "opacity-100"
+        }`}
       />
     </div>
   );

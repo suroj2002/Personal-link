@@ -103,6 +103,7 @@ export interface Dictionary {
     servicesAndProjects: string;
     viewProject: string;
     projectsLabel: string;
+    estimatedPrice: string;
     rightsReserved: string;
     adminLink: string;
     socialsNav: string;
@@ -179,6 +180,13 @@ export interface Dictionary {
       fieldTagsPlaceholder: string;
       fieldUrl: string;
       fieldUrlPlaceholder: string;
+      pricingTitle: string;
+      pricingUsd: string;
+      pricingUsdPlaceholder: string;
+      pricingUz: string;
+      pricingUzPlaceholder: string;
+      pricingRu: string;
+      pricingRuPlaceholder: string;
       fieldTheme: string;
       empty: string;
       confirmDelete: string;
@@ -270,6 +278,7 @@ const UZ: Dictionary = {
     servicesAndProjects: "Xizmatlar va Loyihalar",
     viewProject: "Loyihani ko'rish",
     projectsLabel: "Loyihalar",
+    estimatedPrice: "Taxminiy narx",
     rightsReserved: "Barcha huquqlar himoyalangan.",
     adminLink: "Boshqaruv",
     socialsNav: "Ijtimoiy tarmoqlar",
@@ -346,6 +355,13 @@ const UZ: Dictionary = {
       fieldTagsPlaceholder: "Python, n8n, Docker",
       fieldUrl: "Loyiha havolasi (ixtiyoriy — \"Ko'rish\" linki)",
       fieldUrlPlaceholder: "Bo'sh qoldirilsa link chiqmaydi",
+      pricingTitle: "Taxminiy narx oralig'i",
+      pricingUsd: "$ (USD) — barcha tillarda",
+      pricingUsdPlaceholder: "$150 – $500",
+      pricingUz: "O'zbekcha valyuta (so'm — ixtiyoriy)",
+      pricingUzPlaceholder: "1.9 – 6.4 mln so'm",
+      pricingRu: "Ruscha valyuta (₽ — ixtiyoriy)",
+      pricingRuPlaceholder: "15 000 – 50 000 ₽",
       fieldTheme: "Karta rang mavzusi",
       empty: "Hozircha hech qanday xizmat yoki loyiha qo'shilmagan.",
       confirmDelete: "kartasini o'chirishni xohlaysizmi?",
@@ -437,6 +453,7 @@ const RU: Dictionary = {
     servicesAndProjects: "Услуги и Проекты",
     viewProject: "Смотреть проект",
     projectsLabel: "Проекты",
+    estimatedPrice: "Ориентировочная цена",
     rightsReserved: "Все права защищены.",
     adminLink: "Управление",
     socialsNav: "Социальные сети",
@@ -513,6 +530,13 @@ const RU: Dictionary = {
       fieldTagsPlaceholder: "Python, n8n, Docker",
       fieldUrl: "Ссылка на проект (необязательно)",
       fieldUrlPlaceholder: "Если пусто — кнопка не отображается",
+      pricingTitle: "Ориентировочная стоимость",
+      pricingUsd: "$ (USD) — во всех языках",
+      pricingUsdPlaceholder: "$150 – $500",
+      pricingUz: "В узбекском (сум — необязательно)",
+      pricingUzPlaceholder: "1.9 – 6.4 mln so'm",
+      pricingRu: "В русском (₽ — необязательно)",
+      pricingRuPlaceholder: "15 000 – 50 000 ₽",
       fieldTheme: "Цветовая тема карточки",
       empty: "Пока нет ни одной услуги или проекта.",
       confirmDelete: "— удалить карточку?",
@@ -604,6 +628,7 @@ const EN: Dictionary = {
     servicesAndProjects: "Services & Projects",
     viewProject: "View project",
     projectsLabel: "Projects",
+    estimatedPrice: "Estimated price",
     rightsReserved: "All rights reserved.",
     adminLink: "Admin",
     socialsNav: "Social networks",
@@ -680,6 +705,13 @@ const EN: Dictionary = {
       fieldTagsPlaceholder: "Python, n8n, Docker",
       fieldUrl: "Project URL (optional)",
       fieldUrlPlaceholder: "Leave empty to hide button",
+      pricingTitle: "Estimated Price Range",
+      pricingUsd: "$ (USD) — shown in all languages",
+      pricingUsdPlaceholder: "$150 – $500",
+      pricingUz: "Uzbek currency (UZS — optional)",
+      pricingUzPlaceholder: "1.9 – 6.4 mln so'm",
+      pricingRu: "Russian currency (RUB — optional)",
+      pricingRuPlaceholder: "15 000 – 50 000 ₽",
       fieldTheme: "Card color theme",
       empty: "No services or projects added yet.",
       confirmDelete: "— delete this card?",
@@ -755,4 +787,20 @@ const DICTS: Record<Locale, Dictionary> = { uz: UZ, ru: RU, en: EN };
 
 export function getDict(locale: Locale): Dictionary {
   return DICTS[locale] ?? UZ;
+}
+
+export function formatProjectPrice(
+  pricing: { usd: string; uz?: string; ru?: string } | undefined,
+  locale: Locale,
+): { usd: string; local: string } | null {
+  if (!pricing) return null;
+  const usd = pricing.usd?.trim() ?? "";
+  const local =
+    locale === "uz"
+      ? pricing.uz?.trim() ?? ""
+      : locale === "ru"
+        ? pricing.ru?.trim() ?? ""
+        : "";
+  if (!usd && !local) return null;
+  return { usd, local };
 }

@@ -12,9 +12,9 @@
       "en": "I automate business workflows with Python, n8n, and Next.js, and build custom Telegram bots and modern web apps."
     },
     "location": {
-      "uz": "Toshkent, O'zbekiston",
-      "ru": "Ташкент, Узбекистан",
-      "en": "Tashkent, Uzbekistan"
+      "uz": "Toshkent, O'zbekiston · Masofaviy (Remote)",
+      "ru": "Ташкент, Узбекистан · Удалённо (Remote)",
+      "en": "Tashkent, Uzbekistan · Remote"
     },
     "avatar": "/avatar.svg",
     "available": true,
@@ -34,6 +34,7 @@
       "Tailwind CSS"
     ],
     "contact": {
+      "url": "https://t.me/suroj_0412",
       "label": {
         "uz": "Telegram orqali bog'lanish",
         "ru": "Связаться в Telegram",
@@ -43,8 +44,7 @@
         "uz": "Loyiha bo'yicha tezkor muhokama — odatda 1 soat ichida javob beraman",
         "ru": "Быстрое обсуждение проекта — обычно отвечаю в течение 1 часа",
         "en": "Quick project discussion — usually reply within 1 hour"
-      },
-      "url": "https://t.me/surojg25"
+      }
     }
   },
   "socials": [
@@ -56,41 +56,15 @@
     {
       "id": "s-telegram",
       "platform": "telegram",
-      "url": "https://t.me/suroj2002"
-    },
-    {
-      "id": "s-linkedin",
-      "platform": "linkedin",
-      "url": "https://linkedin.com/in/suroj2002"
+      "url": "https://t.me/suroj_0412"
     },
     {
       "id": "s-email",
       "platform": "email",
-      "url": "mailto:hello@suroj.dev"
+      "url": "mailto:surojametov7@gmail.com"
     }
   ],
-  "marketplaces": [
-    {
-      "id": "m-kwork",
-      "platform": "kwork",
-      "description": {
-        "uz": "Tayyor xizmatlar paketlari va mijozlar sharhlari",
-        "ru": "Готовые пакеты услуг и отзывы клиентов",
-        "en": "Ready-made service packages and client reviews"
-      },
-      "url": "https://kwork.ru/user/suroj2002"
-    },
-    {
-      "id": "m-habr",
-      "platform": "habr",
-      "description": {
-        "uz": "Frilans portfoliosi va reytinglar",
-        "ru": "Портфолио фрилансера и рейтинги",
-        "en": "Freelance portfolio and ratings"
-      },
-      "url": "https://freelance.habr.com/freelancers/suroj2002"
-    }
-  ],
+  "marketplaces": [],
   "projects": [
     {
       "id": "p-bots",
@@ -112,29 +86,65 @@
       ],
       "theme": "blue",
       "projectUrl": "",
-      "showcaseItems": []
+      "showcaseItems": [],
+      "pricing": {
+        "usd": "$150 – $500",
+        "uz": "1.9 – 6.4 mln so'm",
+        "ru": "15 000 – 50 000 ₽"
+      }
     },
     {
       "id": "p-automation",
       "title": {
-        "uz": "Biznes avtomatlashtirish",
-        "ru": "Автоматизация бизнеса",
-        "en": "Business Automation"
+        "uz": "AI va biznes avtomatlashtirish",
+        "ru": "AI и автоматизация бизнеса",
+        "en": "AI & Business Automation"
       },
       "description": {
-        "uz": "n8n workflow'lari orqali sayt, Telegram, Google Sheets va CRM o'rtasida lidlar hamda hisobotlarni avtomatik yo'naltirish.",
-        "ru": "Автоматическая маршрутизация заявок и отчётов между сайтом, Telegram, Google Sheets и CRM на базе сценариев n8n.",
-        "en": "Automated lead routing and reporting between websites, Telegram, Google Sheets, and CRMs using n8n workflows."
+        "uz": "n8n workflow'lari, Python va Gemini AI yordamida sayt, Telegram, CRM va brauzer jarayonlarini avtomatlashtirish hamda integratsiya qilish.",
+        "ru": "Автоматизация и интеграция процессов для сайтов, Telegram, CRM и браузера на базе сценариев n8n, Python и Gemini AI.",
+        "en": "Automating and integrating workflows across websites, Telegram, CRMs, and browser extensions using n8n, Python, and Gemini AI."
       },
       "tags": [
         "n8n",
-        "Webhooks",
-        "Google API",
+        "Python",
+        "Gemini AI",
+        "FastAPI",
         "Docker"
       ],
       "theme": "green",
       "projectUrl": "",
-      "showcaseItems": []
+      "showcaseItems": [
+        {
+          "id": "yt-uz-tarjimon",
+          "title": {
+            "uz": "YouTube O'zbekcha Sinxron Tarjimon",
+            "ru": "Синхронный переводчик YouTube на узбекский",
+            "en": "YouTube Real-Time Uzbek Translator"
+          },
+          "description": {
+            "uz": "Chrome Extension (MV3) + Python FastAPI + Gemini AI yordamida YouTube videolarini real vaqtda o'zbek tiliga sinxron dublyaj qiluvchi tizim.",
+            "ru": "Система синхронного дубляжа YouTube-видео на узбекский язык в реальном времени на базе Chrome Extension (MV3), Python FastAPI и Gemini AI.",
+            "en": "Real-time YouTube video dubbing into Uzbek powered by Chrome Extension (MV3), Python FastAPI, Gemini AI, and FFmpeg."
+          },
+          "tags": [
+            "Chrome MV3",
+            "FastAPI",
+            "Gemini AI",
+            "FFmpeg"
+          ],
+          "embedUrl": {
+            "uz": "/yt-uz-tarjimon.html",
+            "ru": "",
+            "en": ""
+          }
+        }
+      ],
+      "pricing": {
+        "usd": "$200 – $700",
+        "uz": "2.5 – 8.9 mln so'm",
+        "ru": "20 000 – 70 000 ₽"
+      }
     },
     {
       "id": "p-web",
@@ -157,26 +167,32 @@
       "projectUrl": "",
       "showcaseItems": [
         {
-          "id": "yt-uz-tarjimon",
+          "id": "item-daf0042a",
           "title": {
-            "uz": "YouTube O'zbekcha Sinxron Tarjimon",
-            "ru": "Синхронный переводчик YouTube на узбекский",
-            "en": "YouTube Real-Time Uzbek Translator"
+            "uz": "Quizi — Interaktiv AI Test Platformasi",
+            "ru": "Quizi — Интерактивная AI-платформа тестов",
+            "en": "Quizi — Interactive AI Quiz Platform"
           },
           "description": {
-            "uz": "Chrome Extension (MV3) + Python FastAPI + Gemini AI yordamida YouTube videolarini real vaqtda o'zbek tiliga sinxron dublyaj qiluvchi tizim.",
-            "ru": "Система синхронного дубляжа YouTube-видео на узбекский язык в реальном времени на базе Chrome Extension (MV3), Python FastAPI и Gemini AI.",
-            "en": "Real-time YouTube video dubbing into Uzbek powered by Chrome Extension (MV3), Python FastAPI, Gemini AI, and FFmpeg."
+            "uz": "Quizi — O‘qituvchilar uchun sun’iy intellekt (AI) yordamida soniyalarda DTS talablariga mos test tuzib beruvchi va o‘quvchilar bilan Kahoot uslubida jonli musobaqa o‘tkazish imkonini beruvchi interaktiv ta’lim platformasi. O‘quvchilar ro‘yxatdan o‘tmasdan 6 xonali PIN-kod orqali o‘yinga qo‘shiladi, o‘qituvchi esa real vaqt reytingi va tayyor natijalarni oladi.",
+            "ru": "Quizi — интерактивная образовательная платформа для учителей, которая с помощью искусственного интеллекта (ИИ) за считанные секунды составляет тесты по требованиям ГОС и позволяет проводить живые викторины с учениками в стиле Kahoot. Ученики подключаются к игре без регистрации по 6-значному PIN-коду, а учитель получает рейтинг в реальном времени и готовые результаты.",
+            "en": "Quizi — an interactive educational platform for teachers that uses artificial intelligence (AI) to generate curriculum-aligned quizzes in seconds and host live, Kahoot-style competitions with students. Students join the game without registration using a 6-digit PIN code, while the teacher receives a real-time leaderboard and instant results."
           },
           "tags": [
-            "Chrome MV3",
-            "FastAPI",
+            "Next.js",
+            "TypeScript",
+            "Supabase",
             "Gemini AI",
-            "FFmpeg"
+            "Tailwind"
           ],
-          "embedUrl": "/yt-uz-tarjimon.html"
+          "liveUrl": "https://quizi-app.vercel.app"
         }
-      ]
+      ],
+      "pricing": {
+        "usd": "$300 – $1,000",
+        "uz": "3.8 – 12.7 mln so'm",
+        "ru": "30 000 – 100 000 ₽"
+      }
     },
     {
       "id": "p-parsing",
@@ -197,7 +213,12 @@
       ],
       "theme": "orange",
       "projectUrl": "",
-      "showcaseItems": []
+      "showcaseItems": [],
+      "pricing": {
+        "usd": "$100 – $350",
+        "uz": "1.3 – 4.5 mln so'm",
+        "ru": "10 000 – 35 000 ₽"
+      }
     }
   ]
 }

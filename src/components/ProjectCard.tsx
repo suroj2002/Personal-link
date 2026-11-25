@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { getDict, pickText, type Locale } from "@/lib/i18n";
+import { formatProjectPrice, getDict, pickText, type Locale } from "@/lib/i18n";
 import type { ProjectItem } from "@/lib/types";
 import { getTheme } from "@/lib/themes";
 
 /**
  * Xizmat va loyiha kartasi:
- * - Joriy tilga mos sarlavha va tavsif
+ * - Joriy tilga mos sarlavha, tavsif, texnologiya teglari va taxminiy narx oralig'i
  * - Agar bo'lim ichida yuklangan loyihalar (showcaseItems) bo'lsa -> /loyihalar/[id] sahifasiga o'tadi
  * - Aks holda agar projectUrl bo'lsa -> "Loyihani ko'rish ↗" havolasi chiqadi
  */
@@ -21,14 +21,15 @@ export default function ProjectCard({
   const dict = getDict(locale);
   const title = pickText(project.title, locale);
   const description = pickText(project.description, locale);
+  const price = formatProjectPrice(project.pricing, locale);
   const count = project.showcaseItems?.length ?? 0;
   const hasProjects = count > 0;
   const hasUrl = !hasProjects && Boolean(project.projectUrl && project.projectUrl.trim().length > 0);
 
   const cardContent = (
     <article
-      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-200 ease-out animate-fade-up ${
-        hasProjects ? "cursor-pointer hover:-translate-y-0.5" : "hover:-translate-y-0.5"
+      className={`group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-card p-5 transition-all duration-200 ease-out animate-fade-up hover:-translate-y-0.5 ${
+        hasProjects ? "cursor-pointer" : ""
       } ${theme.border}`}
     >
       <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${theme.bar}`} />
@@ -51,32 +52,44 @@ export default function ProjectCard({
         </ul>
       )}
 
-      {hasProjects && (
+      {(price || hasProjects || hasUrl) && (
         <div className="mt-auto pt-4">
-          <div className="border-t border-border/60 pt-3">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${theme.button}`}
-            >
-              {dict.home.projectsLabel} ({count})
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </span>
-          </div>
-        </div>
-      )}
+          {price && (
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-t border-border/60 pt-3 text-xs">
+              <span className="text-muted">{dict.home.estimatedPrice}:</span>
+              {price.usd && <span className="font-semibold text-foreground">{price.usd}</span>}
+              {price.local && (
+                <span className="text-[11px] text-muted">
+                  {price.usd ? `(~${price.local})` : price.local}
+                </span>
+              )}
+            </div>
+          )}
 
-      {hasUrl && (
-        <div className="mt-auto pt-4">
-          <div className="border-t border-border/60 pt-3">
-            <a
-              href={project.projectUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${theme.button}`}
-            >
-              {dict.home.viewProject}
-              <ArrowUpRight className="size-3.5" aria-hidden="true" />
-            </a>
-          </div>
+          {hasProjects && (
+            <div className={price ? "mt-3" : "border-t border-border/60 pt-3"}>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${theme.button}`}
+              >
+                {dict.home.projectsLabel} ({count})
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </span>
+            </div>
+          )}
+
+          {hasUrl && (
+            <div className={price ? "mt-3" : "border-t border-border/60 pt-3"}>
+              <a
+                href={project.projectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${theme.button}`}
+              >
+                {dict.home.viewProject}
+                <ArrowUpRight className="size-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
         </div>
       )}
     </article>

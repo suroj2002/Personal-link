@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, ExternalLink } from "lucide-react";
 import { readDb } from "@/lib/db";
-import { getDict, pickSlide, pickText } from "@/lib/i18n";
+import { formatProjectPrice, getDict, pickSlide, pickText } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/locale";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -28,6 +28,7 @@ export default async function CategoryProjectsPage({
   const dict = getDict(locale);
   const categoryTitle = pickText(category.title, locale);
   const categoryDesc = pickText(category.description, locale);
+  const price = formatProjectPrice(category.pricing, locale);
 
   return (
     <div className="min-h-dvh">
@@ -60,6 +61,17 @@ export default async function CategoryProjectsPage({
             {categoryTitle} — {dict.showcase.projectsSuffix}
           </h1>
           {categoryDesc && <p className="mt-1.5 text-sm text-muted">{categoryDesc}</p>}
+          {price && (
+            <div className="mt-3 inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-xl border border-border bg-card px-3.5 py-1.5 text-xs">
+              <span className="text-muted">{dict.home.estimatedPrice}:</span>
+              {price.usd && <span className="font-semibold text-foreground">{price.usd}</span>}
+              {price.local && (
+                <span className="text-[11px] text-muted">
+                  {price.usd ? `(~${price.local})` : price.local}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="space-y-10">
@@ -126,17 +138,9 @@ export default async function CategoryProjectsPage({
                 </div>
 
                 {slide?.kind === "html" ? (
-                  <SlideFrame
-                    key={`${item.id}-${slide.slideLocale}`}
-                    srcDoc={slide.html}
-                    title={itemTitle}
-                  />
+                  <SlideFrame key={item.id} srcDoc={slide.html} title={itemTitle} />
                 ) : slide?.kind === "url" ? (
-                  <SlideFrame
-                    key={`${item.id}-${slide.slideLocale}`}
-                    src={slide.url}
-                    title={itemTitle}
-                  />
+                  <SlideFrame key={item.id} src={slide.url} title={itemTitle} />
                 ) : null}
               </section>
             );

@@ -57,6 +57,16 @@ export interface ShowcaseItem {
   liveUrl?: string;
 }
 
+/** Xizmat / loyiha uchun taxminiy narx oralig'i */
+export interface ProjectPricing {
+  /** Barcha tillarda ko'rinadigan USD narx oralig'i (masalan, "$150 – $500") */
+  usd: string;
+  /** O'zbek tilida qo'shimcha lokal valyuta (ixtiyoriy, masalan: "1.9 – 6.4 mln so'm") */
+  uz?: string;
+  /** Rus tilida qo'shimcha lokal valyuta (ixtiyoriy, masalan: "15 000 – 50 000 ₽") */
+  ru?: string;
+}
+
 /** Xizmat / loyiha kartasi */
 export interface ProjectItem {
   id: string;
@@ -66,6 +76,8 @@ export interface ProjectItem {
   theme: ThemeId;
   /** Bo'sh bo'lsa — "Loyihani ko'rish" tugmasi chiqmaydi */
   projectUrl: string;
+  /** Taxminiy narx oralig'i ($ va lokal valyutada) */
+  pricing?: ProjectPricing;
   /** Bo'lim ichida yuklangan loyihalar; bo'sh bo'lsa projectUrl yoki oddiy karta chiqadi */
   showcaseItems?: ShowcaseItem[];
 }

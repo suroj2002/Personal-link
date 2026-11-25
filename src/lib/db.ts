@@ -1,7 +1,8 @@
 import fsSync, { promises as fs } from "fs";
 import path from "path";
+import { cache } from "react";
 import { normalizeText, type LocalizedText, type TextValue } from "./i18n";
-import type { Database } from "./types";
+import type { Database, ProjectPricing } from "./types";
 
 /**
  * Lokal / Railway Volume JSON "ma'lumotlar bazasi" bilan ishlash.
@@ -60,12 +61,26 @@ interface RawDatabase {
     tags: string[];
     theme: Database["projects"][number]["theme"];
     projectUrl: string;
+    pricing?: Partial<ProjectPricing>;
     showcaseItems?: RawShowcaseItem[];
   }[];
 }
 
 function hasAnyLocalized(val: LocalizedText): boolean {
   return Boolean(val.uz || val.ru || val.en);
+}
+
+function normalizePricing(raw?: Partial<ProjectPricing>): ProjectPricing | undefined {
+  if (!raw) return undefined;
+  const usd = typeof raw.usd === "string" ? raw.usd.trim() : "";
+  const uz = typeof raw.uz === "string" ? raw.uz.trim() : "";
+  const ru = typeof raw.ru === "string" ? raw.ru.trim() : "";
+  if (!usd && !uz && !ru) return undefined;
+  return {
+    usd,
+    ...(uz ? { uz } : {}),
+    ...(ru ? { ru } : {}),
+  };
 }
 
 /** Eski bir tilli yoki qisman tarjima qilingan bazani { uz, ru, en } formatiga keltiradi */
@@ -88,29 +103,32 @@ function normalizeDatabase(raw: RawDatabase): Database {
       ...m,
       description: normalizeText(m.description),
     })),
-    projects: (raw.projects ?? []).map((p) => ({
-      ...p,
-      title: normalizeText(p.title),
-      description: normalizeText(p.description),
-      showcaseItems: (p.showcaseItems ?? []).map((s) => {
-        const slideHtml = s.slideHtml ? normalizeText(s.slideHtml) : undefined;
-        const embedUrl = s.embedUrl ? normalizeText(s.embedUrl) : undefined;
-        return {
-          id: s.id,
-          title: normalizeText(s.title),
-          description: normalizeText(s.description),
-          tags: s.tags ?? [],
-          ...(slideHtml && hasAnyLocalized(slideHtml) ? { slideHtml } : {}),
-          ...(embedUrl && hasAnyLocalized(embedUrl) ? { embedUrl } : {}),
-          ...(s.liveUrl ? { liveUrl: s.liveUrl } : {}),
-        };
-      }),
-    })),
+    projects: (raw.projects ?? []).map(({ pricing: rawPricing, ...rest }) => {
+      const pricing = normalizePricing(rawPricing);
+      return {
+        ...rest,
+        title: normalizeText(rest.title),
+        description: normalizeText(rest.description),
+        ...(pricing ? { pricing } : {}),
+        showcaseItems: (rest.showcaseItems ?? []).map((s) => {
+          const slideHtml = s.slideHtml ? normalizeText(s.slideHtml) : undefined;
+          const embedUrl = s.embedUrl ? normalizeText(s.embedUrl) : undefined;
+          return {
+            id: s.id,
+            title: normalizeText(s.title),
+            description: normalizeText(s.description),
+            tags: s.tags ?? [],
+            ...(slideHtml && hasAnyLocalized(slideHtml) ? { slideHtml } : {}),
+            ...(embedUrl && hasAnyLocalized(embedUrl) ? { embedUrl } : {}),
+            ...(s.liveUrl ? { liveUrl: s.liveUrl } : {}),
+          };
+        }),
+      };
+    }),
   };
 }
 
-/** Bazani o'qish; Volume bo'sh bo'lsa boshlang'ich seed fayldan ko'chiradi */
-export async function readDb(): Promise<Database> {
+async function readDbFromDisk(): Promise<Database> {
   try {
     const raw = await fs.readFile(DB_PATH, "utf-8");
     return normalizeDatabase(JSON.parse(raw) as RawDatabase);
@@ -128,6 +146,12 @@ export async function readDb(): Promise<Database> {
 }
 
 /**
+ * Bazani o'qish — bitta HTTP so'rov ichida (layout + metadata + page)
+ * faqat 1 marta diskdan o'qilishi uchun React.cache bilan o'ralgan.
+ */
+export const readDb = cache(readDbFromDisk);
+
+/**
  * Bir vaqtda kelgan yozish so'rovlari bir-birini buzmasligi uchun
  * barcha o'zgarishlar navbat (promise zanjiri) orqali ketma-ket bajariladi.
  */
@@ -139,7 +163,7 @@ let queue: Promise<unknown> = Promise.resolve();
  */
 export function updateDb(mutator: (db: Database) => void | Promise<void>): Promise<Database> {
   const task = queue.then(async () => {
-    const db = await readDb();
+    const db = await readDbFromDisk();
     await mutator(db);
     await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
     const tmp = `${DB_PATH}.tmp`;
