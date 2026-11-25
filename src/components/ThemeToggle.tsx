@@ -44,7 +44,7 @@ export default function ThemeToggle({
       onClick={toggle}
       aria-label={isDark ? switchToLight : switchToDark}
       title={isDark ? lightLabel : darkLabel}
-      className="flex size-10 items-center justify-center rounded-full border border-border bg-card/80 text-foreground backdrop-blur transition-all duration-200 hover:border-border-hover active:scale-90"
+      className="flex size-10 items-center justify-center rounded-full border border-zinc-200 bg-white/90 text-zinc-900 shadow-sm backdrop-blur transition-all duration-200 hover:border-zinc-400 active:scale-90 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-amber-300 dark:hover:border-zinc-500 dark:hover:bg-zinc-800"
     >
       {isDark === null ? (
         <span className="size-[18px]" />

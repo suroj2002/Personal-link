@@ -39,7 +39,7 @@ export default function ProjectCard({
       />
 
       <h3 className="text-base font-semibold tracking-tight">{title}</h3>
-      <p className="mt-2 flex-1 text-sm leading-relaxed text-muted">{description}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{description}</p>
 
       {project.tags.length > 0 && (
         <ul className="mt-4 flex flex-wrap gap-1.5">
@@ -52,27 +52,31 @@ export default function ProjectCard({
       )}
 
       {hasProjects && (
-        <div className="mt-4 border-t border-border/60 pt-3">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${theme.button}`}
-          >
-            {dict.home.projectsLabel} ({count})
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </span>
+        <div className="mt-auto pt-4">
+          <div className="border-t border-border/60 pt-3">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${theme.button}`}
+            >
+              {dict.home.projectsLabel} ({count})
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </span>
+          </div>
         </div>
       )}
 
       {hasUrl && (
-        <div className="mt-4 border-t border-border/60 pt-3">
-          <a
-            href={project.projectUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${theme.button}`}
-          >
-            {dict.home.viewProject}
-            <ArrowUpRight className="size-3.5" aria-hidden="true" />
-          </a>
+        <div className="mt-auto pt-4">
+          <div className="border-t border-border/60 pt-3">
+            <a
+              href={project.projectUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 active:scale-95 ${theme.button}`}
+            >
+              {dict.home.viewProject}
+              <ArrowUpRight className="size-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       )}
     </article>

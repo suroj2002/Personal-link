@@ -6,6 +6,7 @@ import { getDict, pickSlide, pickText } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/locale";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
+import SlideFrame from "@/components/SlideFrame";
 
 export const dynamic = "force-dynamic";
 
@@ -29,32 +30,36 @@ export default async function CategoryProjectsPage({
   const categoryDesc = pickText(category.description, locale);
 
   return (
-    <>
-      <div className="fixed top-4 right-4 z-40 flex items-center gap-2">
-        <LanguageToggle locale={locale} />
-        <ThemeToggle
-          lightLabel={dict.common.lightMode}
-          darkLabel={dict.common.darkMode}
-          switchToLight={dict.common.switchToLight}
-          switchToDark={dict.common.switchToDark}
-        />
-      </div>
+    <div className="min-h-dvh">
+      {/* To'liq kenglikdagi sticky header — pastga skroll qilganda hech bir tugmani yopmaydi */}
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <Link
+            href="/"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-zinc-200 bg-white/90 px-3.5 text-xs font-medium text-zinc-800 shadow-sm transition-colors hover:border-zinc-400 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100 dark:hover:border-zinc-500"
+          >
+            <ArrowLeft className="size-3.5" aria-hidden="true" />
+            <span>{dict.showcase.backHome}</span>
+          </Link>
 
-      <main className="mx-auto w-full max-w-5xl px-4 pt-20 pb-12 sm:px-6 lg:py-14">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:text-foreground"
-            >
-              <ArrowLeft className="size-3.5" aria-hidden="true" />
-              {dict.showcase.backHome}
-            </Link>
-            <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-              {categoryTitle} — {dict.showcase.projectsSuffix}
-            </h1>
-            {categoryDesc && <p className="mt-1.5 text-sm text-muted">{categoryDesc}</p>}
+          <div className="flex items-center gap-2">
+            <LanguageToggle locale={locale} />
+            <ThemeToggle
+              lightLabel={dict.common.lightMode}
+              darkLabel={dict.common.darkMode}
+              switchToLight={dict.common.switchToLight}
+              switchToDark={dict.common.switchToDark}
+            />
           </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            {categoryTitle} — {dict.showcase.projectsSuffix}
+          </h1>
+          {categoryDesc && <p className="mt-1.5 text-sm text-muted">{categoryDesc}</p>}
         </div>
 
         <div className="space-y-10">
@@ -121,29 +126,23 @@ export default async function CategoryProjectsPage({
                 </div>
 
                 {slide?.kind === "html" ? (
-                  <div className="bg-slate-50">
-                    <iframe
-                      key={`${item.id}-${slide.slideLocale}`}
-                      srcDoc={slide.html}
-                      title={itemTitle}
-                      className="h-[min(75dvh,560px)] w-full border-0"
-                    />
-                  </div>
+                  <SlideFrame
+                    key={`${item.id}-${slide.slideLocale}`}
+                    srcDoc={slide.html}
+                    title={itemTitle}
+                  />
                 ) : slide?.kind === "url" ? (
-                  <div className="bg-slate-50">
-                    <iframe
-                      key={`${item.id}-${slide.slideLocale}`}
-                      src={slide.url}
-                      title={itemTitle}
-                      className="h-[min(75dvh,560px)] w-full border-0"
-                    />
-                  </div>
+                  <SlideFrame
+                    key={`${item.id}-${slide.slideLocale}`}
+                    src={slide.url}
+                    title={itemTitle}
+                  />
                 ) : null}
               </section>
             );
           })}
         </div>
       </main>
-    </>
+    </div>
   );
 }

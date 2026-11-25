@@ -24,7 +24,7 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
     <div
       role="group"
       aria-label="Language"
-      className="flex h-10 items-center gap-0.5 rounded-full border border-border bg-card/80 p-1 backdrop-blur"
+      className="flex h-10 items-center gap-0.5 rounded-full border border-zinc-200 bg-white/90 p-1 shadow-sm backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95"
     >
       {LOCALES.map((item) => {
         const active = item.id === locale;
@@ -37,8 +37,8 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
             title={item.label}
             className={`h-full rounded-full px-2.5 text-xs font-semibold transition-all duration-200 ${
               active
-                ? "bg-foreground text-background shadow-sm"
-                : "text-muted hover:text-foreground"
+                ? "bg-zinc-900 text-white shadow-sm dark:bg-zinc-100 dark:text-zinc-950"
+                : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
             }`}
           >
             {item.short}
