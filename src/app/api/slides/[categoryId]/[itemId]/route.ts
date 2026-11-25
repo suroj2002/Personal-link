@@ -21,7 +21,12 @@ export async function GET(
     return new NextResponse("Not found", { status: 404 });
   }
 
-  return new NextResponse(slide.html, {
+  const resetScript = `<script>window.addEventListener("DOMContentLoaded",function(){var b=document.querySelector("#dots-container button");if(b)b.click();});</script>`;
+  const html = slide.html.includes("</body>")
+    ? slide.html.replace("</body>", `${resetScript}</body>`)
+    : `${slide.html}${resetScript}`;
+
+  return new NextResponse(html, {
     status: 200,
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });

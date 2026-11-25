@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { MapPin } from "lucide-react";
 import { getDict, pickText, type Locale } from "@/lib/i18n";
 import type { Profile, SocialItem } from "@/lib/types";
@@ -25,16 +24,17 @@ export default function ProfileHeader({ profile, socials, locale }: ProfileHeade
 
   return (
     <header className="flex flex-col items-center text-center lg:items-start lg:text-left animate-fade-up">
-      {/* Avatar */}
-      <div className="relative">
-        <Image
+      {/* Avatar — orqaga qaytganda miltillamasligi uchun sinxron <img> va fon gradient */}
+      <div className="relative size-24 overflow-hidden rounded-full border border-border bg-gradient-to-br from-indigo-500 to-cyan-400 shadow-lg sm:size-28">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
           src={avatarSrc}
           alt={profile.name}
           width={112}
           height={112}
-          priority
-          unoptimized={avatarSrc.endsWith(".svg") || avatarSrc.startsWith("data:")}
-          className="size-24 rounded-full border border-border object-cover shadow-lg sm:size-28"
+          loading="eager"
+          decoding="sync"
+          className="size-full object-cover"
         />
       </div>
 
@@ -63,7 +63,7 @@ export default function ProfileHeader({ profile, socials, locale }: ProfileHeade
         </p>
       )}
 
-      {/* Ijtimoiy tarmoqlar — faqat database.json da borlari ko'rinadi */}
+      {/* Ijtimoiy tarmoqlar — kontrastli custom tooltip bilan (Light/Dark rejimda birdek o'qiladi) */}
       {socials.length > 0 && (
         <nav aria-label={dict.home.socialsNav} className="mt-6">
           <ul className="flex flex-wrap items-center justify-center gap-3 lg:justify-start">
@@ -78,10 +78,15 @@ export default function ProfileHeader({ profile, socials, locale }: ProfileHeade
                     target={isMail ? undefined : "_blank"}
                     rel="noopener noreferrer"
                     aria-label={entry.name}
-                    title={entry.name}
                     className="group relative flex size-11 items-center justify-center rounded-full border border-border bg-card text-foreground/80 transition-all duration-200 hover:-translate-y-0.5 hover:border-border-hover hover:text-foreground active:scale-90"
                   >
                     <CatalogIconView icon={entry.icon} className="size-[18px] text-[13px]" />
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-zinc-100 dark:text-zinc-950"
+                    >
+                      {entry.name}
+                    </span>
                   </a>
                 </li>
               );

@@ -84,21 +84,21 @@ export default function ShareButton({ siteUrl, name, role, labels }: ShareButton
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center animate-fade-up"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
           onClick={() => setOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-labelledby="share-title"
         >
           <div
-            className="relative w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl"
+            className="relative w-full max-w-sm rounded-3xl border border-zinc-200 bg-white p-6 text-zinc-900 shadow-2xl dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 animate-fade-up"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label={labels.close}
-              className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-muted transition-colors hover:bg-card-hover hover:text-foreground"
+              className="absolute top-4 right-4 flex size-8 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
             >
               <X className="size-4" />
             </button>
@@ -106,20 +106,20 @@ export default function ShareButton({ siteUrl, name, role, labels }: ShareButton
             <h2 id="share-title" className="text-lg font-semibold">
               {labels.shareTitle}
             </h2>
-            <p className="mt-1 text-sm text-muted">{labels.shareDesc}</p>
+            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">{labels.shareDesc}</p>
 
             {/* QR-kod — oq fonda, har ikkala mavzuda ham o'qilishi uchun */}
-            <div className="mx-auto mt-5 w-fit rounded-2xl bg-white p-4">
+            <div className="mx-auto mt-5 w-fit rounded-2xl border border-zinc-200 bg-white p-4 dark:border-transparent">
               <QRCodeSVG value={url} size={180} level="M" marginSize={0} />
             </div>
 
             {/* Havola + nusxalash */}
-            <div className="mt-5 flex items-center gap-2 rounded-xl border border-border bg-background p-1.5 pl-3">
-              <span className="flex-1 truncate text-sm text-muted">{url.replace(/^https?:\/\//, "")}</span>
+            <div className="mt-5 flex items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-1.5 pl-3 dark:border-zinc-800 dark:bg-zinc-950">
+              <span className="flex-1 truncate text-sm text-zinc-600 dark:text-zinc-400">{url.replace(/^https?:\/\//, "")}</span>
               <button
                 type="button"
                 onClick={copyLink}
-                className="flex items-center gap-1.5 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background transition-transform active:scale-95"
+                className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-white transition-transform active:scale-95 dark:bg-zinc-100 dark:text-zinc-950"
               >
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
                 {copied ? labels.copied : labels.copy}
@@ -130,7 +130,7 @@ export default function ShareButton({ siteUrl, name, role, labels }: ShareButton
               <button
                 type="button"
                 onClick={nativeShare}
-                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border py-2.5 text-sm font-medium transition-all hover:bg-card-hover active:scale-[0.98]"
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 py-2.5 text-sm font-medium transition-all hover:bg-zinc-100 active:scale-[0.98] dark:border-zinc-800 dark:hover:bg-zinc-800"
               >
                 <Share2 className="size-4" /> {labels.nativeShare}
               </button>

@@ -224,6 +224,16 @@ export default function SlideFrame({ title, src, srcDoc }: SlideFrameProps) {
     }
 
     syncTheme();
+
+    // Har doim prezentatsiyani 1-slayddan (1 / N) boshlash (masalan, oxirgi slaydda saqlanib qolgan bo'lsa ham)
+    const firstDot = doc.querySelector("#dots-container button") as HTMLElement | null;
+    if (firstDot) {
+      firstDot.click();
+    } else {
+      const restartBtn = doc.getElementById("restart-carousel-btn");
+      restartBtn?.click();
+    }
+
     syncSize();
 
     // Tailwind Play CDN CSS yaratib bo'lishi uchun qayta o'lchash

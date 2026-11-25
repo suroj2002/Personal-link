@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { Settings } from "lucide-react";
 import { readDb } from "@/lib/db";
 import { getDict, pickText } from "@/lib/i18n";
 import { getServerLocale } from "@/lib/locale";
@@ -100,17 +98,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             </section>
           )}
 
-          <footer className="mt-16 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
-            <span>
-              © {new Date().getFullYear()} {profile.name}. {dict.home.rightsReserved}
-            </span>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-muted/70 transition-colors hover:bg-card hover:text-foreground"
-            >
-              <Settings className="size-3.5" aria-hidden="true" />
-              {dict.home.adminLink}
-            </Link>
+          <footer className="mt-16 text-center text-xs text-muted lg:text-left">
+            © {new Date().getFullYear()} {profile.name}. {dict.home.rightsReserved}
           </footer>
         </div>
       </main>
