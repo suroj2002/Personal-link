@@ -126,7 +126,7 @@ export default async function CategoryProjectsPage({
                       key={`${item.id}-${slide.slideLocale}`}
                       srcDoc={slide.html}
                       title={itemTitle}
-                      className="h-[680px] w-full border-0 sm:h-[640px]"
+                      className="h-[min(75dvh,560px)] w-full border-0"
                     />
                   </div>
                 ) : slide?.kind === "url" ? (
@@ -135,7 +135,7 @@ export default async function CategoryProjectsPage({
                       key={`${item.id}-${slide.slideLocale}`}
                       src={slide.url}
                       title={itemTitle}
-                      className="h-[680px] w-full border-0 sm:h-[640px]"
+                      className="h-[min(75dvh,560px)] w-full border-0"
                     />
                   </div>
                 ) : null}

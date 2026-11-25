@@ -34,25 +34,25 @@
     ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-6 md:p-10 selection:bg-sky-100 selection:text-sky-900">
-  <main class="w-full max-w-5xl bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden">
-    <header class="flex items-center justify-between px-5 sm:px-8 py-4 border-b border-slate-200 bg-white">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 font-bold text-sm">UZ</div>
+<body class="min-h-dvh sm:h-dvh sm:overflow-hidden flex flex-col items-center justify-center p-2 sm:p-4 selection:bg-sky-100 selection:text-sky-900">
+  <main class="w-full max-w-4xl bg-white border border-slate-200 rounded-2xl sm:rounded-3xl shadow-sm overflow-hidden flex flex-col sm:max-h-[calc(100dvh-2rem)]">
+    <header class="shrink-0 flex items-center justify-between px-4 sm:px-6 py-2.5 sm:py-3 border-b border-slate-200 bg-white">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 font-bold text-xs">UZ</div>
         <div>
-          <h2 class="text-sm sm:text-base font-semibold text-slate-900 leading-tight">YouTube O‘zbekcha Sinxron Tarjimon</h2>
-          <p class="text-xs text-slate-500">Case Study &amp; Texnik Taqdimot</p>
+          <h2 class="text-sm font-semibold text-slate-900 leading-tight">YouTube O‘zbekcha Sinxron Tarjimon</h2>
+          <p class="text-[11px] text-slate-500">Case Study &amp; Texnik Taqdimot</p>
         </div>
       </div>
       <div class="flex items-center gap-2">
-        <span id="slide-badge" class="px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">1 / 6 slayd</span>
+        <span id="slide-badge" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200">1 / 6 slayd</span>
       </div>
     </header>
 
-    <div id="carousel-viewport" class="relative w-full overflow-hidden bg-white">
-      <div id="carousel-track" class="carousel-track flex w-full">
+    <div id="carousel-viewport" class="relative w-full flex-1 min-h-0 overflow-hidden bg-white">
+      <div id="carousel-track" class="carousel-track flex w-full h-full">
         <!-- SLIDE 1 -->
-        <section class="relative w-full flex-shrink-0 p-5 sm:p-8 md:p-12 flex items-center overflow-hidden min-h-[480px]">
+        <section class="relative w-full h-full flex-shrink-0 p-4 sm:p-6 md:p-7 flex items-center overflow-y-auto overflow-x-hidden">
           <div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden select-none opacity-45">
             <div class="absolute inset-0 bg-gradient-to-b from-white/95 via-white/80 to-white/95 z-10"></div>
             <div class="absolute inset-0 bg-gradient-to-r from-white/90 via-transparent to-white/90 z-10"></div>
@@ -102,47 +102,47 @@
             </div>
           </div>
 
-          <div class="relative z-20 w-full max-w-3xl mx-auto text-center space-y-6">
-            <div class="inline-flex flex-col items-center gap-3">
-              <div class="relative inline-flex items-center justify-center w-20 h-14 sm:w-24 sm:h-16 rounded-2xl bg-red-600 shadow-lg shadow-red-600/25 ring-4 ring-white">
-                <svg class="w-9 h-9 sm:w-10 sm:h-10 text-white ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                <span class="absolute -bottom-2.5 -right-3 px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-bold shadow-sm border-2 border-white">🇺🇿 UZ Ovoz</span>
+          <div class="relative z-20 w-full max-w-2xl mx-auto text-center space-y-4">
+            <div class="inline-flex flex-col items-center gap-2.5">
+              <div class="relative inline-flex items-center justify-center w-16 h-11 sm:w-20 sm:h-12 rounded-2xl bg-red-600 shadow-lg shadow-red-600/25 ring-4 ring-white">
+                <svg class="w-7 h-7 sm:w-8 sm:h-8 text-white ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                <span class="absolute -bottom-2 -right-3 px-2 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold shadow-sm border-2 border-white">🇺🇿 UZ Ovoz</span>
               </div>
-              <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-500 bg-white/90 px-3 py-1 rounded-full border border-slate-200">
+              <span class="text-[10px] sm:text-[11px] font-semibold tracking-wider uppercase text-slate-500 bg-white/90 px-3 py-0.5 rounded-full border border-slate-200">
                 01 / LOYIHA HAQIDA • CHROME EXTENSION + AI DUBLYAJ
               </span>
             </div>
-            <div class="space-y-3">
-              <h1 class="text-2xl sm:text-4xl md:text-[42px] font-bold text-slate-900 tracking-tight leading-[1.15]">
+            <div class="space-y-2">
+              <h1 class="text-xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-[1.15]">
                 YouTube videolarini real vaqtda <span class="text-sky-600">o‘zbek tilida</span> sinxron eshiting
               </h1>
-              <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
+              <p class="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
                 Ingliz va rus tilidagi har qanday video darslik, podkast yoki ma’ruzani YouTube’dan chiqmasdan, <strong>1 ta tugma</strong> orqali jonli o‘zbekcha ovozda (dublyajda) tomosha qiling.
               </p>
             </div>
-            <div class="grid grid-cols-3 gap-2.5 sm:gap-4 max-w-xl mx-auto pt-1">
-              <div class="p-3 sm:p-4 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
-                <div class="text-lg sm:text-2xl font-bold text-slate-900">~5 soniya</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Tezkor start</div>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3.5 max-w-lg mx-auto pt-1">
+              <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
+                <div class="text-base sm:text-xl font-bold text-slate-900">~5 soniya</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Tezkor start</div>
               </div>
-              <div class="p-3 sm:p-4 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
-                <div class="text-lg sm:text-2xl font-bold text-sky-600">100% Sinxron</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Pause / Seek mos</div>
+              <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
+                <div class="text-base sm:text-xl font-bold text-sky-600">100% Sinxron</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Pause / Seek mos</div>
               </div>
-              <div class="p-3 sm:p-4 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
-                <div class="text-lg sm:text-2xl font-bold text-emerald-600">AI Ovozlar</div>
-                <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5">Sardor, Madina &amp; VIP</div>
+              <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white/95 border border-slate-200/90 shadow-2xs">
+                <div class="text-base sm:text-xl font-bold text-emerald-600">AI Ovozlar</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">Sardor, Madina &amp; VIP</div>
               </div>
             </div>
           </div>
         </section>
 
         <!-- SLIDE 2 -->
-        <section class="w-full flex-shrink-0 p-5 sm:p-8 md:p-10 flex items-center">
-          <div class="w-full max-w-4xl mx-auto space-y-6">
-            <div class="space-y-1.5">
+        <section class="w-full h-full flex-shrink-0 p-4 sm:p-6 md:p-7 flex items-center overflow-y-auto">
+          <div class="w-full max-w-4xl mx-auto space-y-4">
+            <div class="space-y-1">
               <span class="text-xs font-semibold tracking-wider uppercase text-sky-600">02 / FOYDALANISH TARTIBI</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Qanday ishlatiladi? — 3 oddiy qadam</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Qanday ishlatiladi? — 3 oddiy qadam</h2>
               <p class="text-xs sm:text-sm text-slate-600">Hech qanday video yuklash yoki murakkab dasturlarsiz, to‘g‘ridan-to‘g‘ri YouTube sahifasining o‘zida ishlaydi.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -166,11 +166,11 @@
         </section>
 
         <!-- SLIDE 3 -->
-        <section class="w-full flex-shrink-0 p-5 sm:p-8 md:p-10 flex items-center">
-          <div class="w-full max-w-4xl mx-auto space-y-6">
-            <div class="space-y-1.5">
+        <section class="w-full h-full flex-shrink-0 p-4 sm:p-6 md:p-7 flex items-center overflow-y-auto">
+          <div class="w-full max-w-4xl mx-auto space-y-4">
+            <div class="space-y-1">
               <span class="text-xs font-semibold tracking-wider uppercase text-sky-600">03 / TEZLIK ARXITEKTURASI</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">60 soniyalik bo‘laklash (Chunking) va Prefetching</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">60 soniyalik bo‘laklash (Chunking) va Prefetching</h2>
               <p class="text-xs sm:text-sm text-slate-600">1 soatlik videoni boshidan oxirigacha kutib o‘tirmasdan, 5–8 soniya ichida tomoshani boshlash texnologiyasi.</p>
             </div>
             <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
@@ -197,11 +197,11 @@
         </section>
 
         <!-- SLIDE 4 -->
-        <section class="w-full flex-shrink-0 p-5 sm:p-8 md:p-10 flex items-center">
-          <div class="w-full max-w-4xl mx-auto space-y-6">
-            <div class="space-y-1.5">
+        <section class="w-full h-full flex-shrink-0 p-4 sm:p-6 md:p-7 flex items-center overflow-y-auto">
+          <div class="w-full max-w-4xl mx-auto space-y-4">
+            <div class="space-y-1">
               <span class="text-xs font-semibold tracking-wider uppercase text-sky-600">04 / TEXNOLOGIYALAR STEKI</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Loyihada qo‘llanilgan texnologiyalar</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Loyihada qo‘llanilgan texnologiyalar</h2>
               <p class="text-xs sm:text-sm text-slate-600">Yuqori tezlik, aniq kontekstli tarjima va minimal server yuki uchun tanlangan zamonaviy stek.</p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
@@ -240,11 +240,11 @@
         </section>
 
         <!-- SLIDE 5 -->
-        <section class="w-full flex-shrink-0 p-5 sm:p-8 md:p-10 flex items-center">
-          <div class="w-full max-w-4xl mx-auto space-y-6">
-            <div class="space-y-1.5">
+        <section class="w-full h-full flex-shrink-0 p-4 sm:p-6 md:p-7 flex items-center overflow-y-auto">
+          <div class="w-full max-w-4xl mx-auto space-y-4">
+            <div class="space-y-1">
               <span class="text-xs font-semibold tracking-wider uppercase text-sky-600">05 / XAVFSIZLIK VA OPTIMIZATSIYA</span>
-              <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Yopiq kirish nazorati va 0.1 soniyalik Kesh</h2>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Yopiq kirish nazorati va 0.1 soniyalik Kesh</h2>
               <p class="text-xs sm:text-sm text-slate-600">API balansini himoyalash va takroriy so‘rovlarni xarajatsiz uzatish mexanizmi.</p>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -270,15 +270,15 @@
         </section>
 
         <!-- SLIDE 6 -->
-        <section class="w-full flex-shrink-0 p-5 sm:p-8 md:p-10 flex items-center">
-          <div class="w-full max-w-4xl mx-auto rounded-3xl bg-slate-50/90 border border-slate-200 p-6 sm:p-8 md:p-10 space-y-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
-              <div class="space-y-2 max-w-xl">
-                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-wider uppercase">
+        <section class="w-full h-full flex-shrink-0 p-4 sm:p-6 flex items-center overflow-y-auto">
+          <div class="w-full max-w-4xl mx-auto rounded-2xl bg-slate-50/90 border border-slate-200 p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div class="space-y-1.5 max-w-xl">
+                <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold tracking-wider uppercase">
                   <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                   06 / NATIJA VA HAMKORLIK
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Tayyor, sinovdan o‘tgan <span class="text-sky-600">real mahsulot</span></h2>
+                <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Tayyor, sinovdan o‘tgan <span class="text-sky-600">real mahsulot</span></h2>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Loyiha to‘liq ishga tushirilgan va yopiq foydalanuvchilar guruhida barqaror ishlamoqda. Shunga o‘xshash AI integratsiyalar, Chrome kengaytmalari yoki tezkor backend tizimlar bo‘yicha hamkorlikka tayyorman.</p>
               </div>
               <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-2xs space-y-1.5 flex-shrink-0">
@@ -310,13 +310,13 @@
       </div>
     </div>
 
-    <footer class="flex items-center justify-between px-5 sm:px-8 py-4 border-t border-slate-200 bg-slate-50/60">
-      <button id="prev-btn" type="button" aria-label="Oldingi slayd" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-2xs">
+    <footer class="shrink-0 flex items-center justify-between px-4 sm:px-6 py-2.5 sm:py-3 border-t border-slate-200 bg-slate-50/60">
+      <button id="prev-btn" type="button" aria-label="Oldingi slayd" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs sm:text-sm font-medium hover:bg-slate-50 hover:border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-2xs">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
         <span class="hidden sm:inline">Oldingi</span>
       </button>
       <div id="dots-container" class="flex items-center gap-2" role="tablist" aria-label="Slaydlar navigatsiyasi"></div>
-      <button id="next-btn" type="button" aria-label="Keyingi slayd" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-2xs">
+      <button id="next-btn" type="button" aria-label="Keyingi slayd" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-600 text-white text-xs sm:text-sm font-medium hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition shadow-2xs">
         <span class="hidden sm:inline">Keyingi</span>
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
       </button>
