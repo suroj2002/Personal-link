@@ -67,7 +67,7 @@ export default async function CategoryProjectsPage({
               {price.usd && <span className="font-semibold text-foreground">{price.usd}</span>}
               {price.local && (
                 <span className="text-[11px] text-muted">
-                  {price.usd ? `(~${price.local})` : price.local}
+                  {price.usd ? `(${price.local})` : price.local}
                 </span>
               )}
             </div>
