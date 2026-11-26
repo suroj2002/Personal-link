@@ -1,4 +1,4 @@
-import type { LocalizedText } from "./i18n";
+import type { Locale, LocalizedText } from "./i18n";
 
 /**
  * Ma'lumotlar bazasi (src/data/database.json) tuzilmasi uchun TypeScript tiplari.
@@ -82,9 +82,22 @@ export interface ProjectItem {
   showcaseItems?: ShowcaseItem[];
 }
 
+/** Mijoz tomonidan yuborilgan tezkor so'rov */
+export interface InquiryItem {
+  id: string;
+  name: string;
+  contact: string;
+  service?: string;
+  message: string;
+  locale: Locale;
+  createdAt: string;
+  read?: boolean;
+}
+
 export interface Database {
   profile: Profile;
   socials: SocialItem[];
   marketplaces: MarketplaceItem[];
   projects: ProjectItem[];
+  inquiries?: InquiryItem[];
 }

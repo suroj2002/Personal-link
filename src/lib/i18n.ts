@@ -115,6 +115,25 @@ export interface Dictionary {
     openSite: string;
     openSlide: string;
   };
+  inquiry: {
+    cardTitle: string;
+    cardSubtitle: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    contactLabel: string;
+    contactPlaceholder: string;
+    serviceLabel: string;
+    serviceOther: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitBtn: string;
+    submittingBtn: string;
+    successTitle: string;
+    successDesc: string;
+    errorMsg: string;
+  };
   admin: {
     loginTitle: string;
     loginDesc: string;
@@ -132,6 +151,7 @@ export interface Dictionary {
       marketplaces: string;
       socials: string;
       profile: string;
+      inquiries: string;
     };
     actions: {
       addNew: string;
@@ -250,6 +270,16 @@ export interface Dictionary {
       updatedMsg: string;
       deletedMsg: string;
     };
+    inquiries: {
+      title: string;
+      subtitle: string;
+      empty: string;
+      unreadBadge: string;
+      markRead: string;
+      markUnread: string;
+      confirmDelete: string;
+      deletedMsg: string;
+    };
     errors: {
       generic: string;
       saveFailed: string;
@@ -290,6 +320,25 @@ const UZ: Dictionary = {
     openSite: "Saytni ochish",
     openSlide: "Slaydni to'liq ochish",
   },
+  inquiry: {
+    cardTitle: "Tezkor so'rov yuborish (Telegramsiz)",
+    cardSubtitle: "Loyihangiz haqida qisqa yozing — email yoki telefon orqali javob beraman",
+    modalTitle: "Loyiha bo'yicha so'rov",
+    modalSubtitle: "Telegram ishlatmasangiz ham bemalol bog'laning — odatda tez javob beraman.",
+    nameLabel: "Ismingiz",
+    namePlaceholder: "Masalan: Alisher",
+    contactLabel: "Aloqa uchun (Email, telefon yoki WhatsApp)",
+    contactPlaceholder: "email@example.com yoki +998 90 123 45 67",
+    serviceLabel: "Xizmat yo'nalishi",
+    serviceOther: "Boshqa / Umumiy savol",
+    messageLabel: "Vazifa haqida qisqacha",
+    messagePlaceholder: "Nima yaratish kerak, taxminiy muddat yoki budjet...",
+    submitBtn: "So'rov yuborish",
+    submittingBtn: "Yuborilmoqda...",
+    successTitle: "So'rovingiz qabul qilindi!",
+    successDesc: "Ma'lumotlaringiz saqlandi. Ko'rsatilgan aloqa manzilingizga tez orada javob beraman.",
+    errorMsg: "Maydonlarni tekshiring va qayta urinib ko'ring.",
+  },
   admin: {
     loginTitle: "Admin panelga kirish",
     loginDesc: "Davom etish uchun ADMIN_PASSWORD ni kiriting.",
@@ -307,6 +356,7 @@ const UZ: Dictionary = {
       marketplaces: "Birjalar",
       socials: "Ijtimoiy tarmoqlar",
       profile: "Profil",
+      inquiries: "So'rovlar",
     },
     actions: {
       addNew: "Yangi qo'shish",
@@ -425,6 +475,16 @@ const UZ: Dictionary = {
       updatedMsg: "Ijtimoiy tarmoq yangilandi",
       deletedMsg: "Ijtimoiy tarmoq o'chirildi",
     },
+    inquiries: {
+      title: "Mijoz so'rovlari",
+      subtitle: "Telegram ishlatmaydigan mijozlardan forma orqali kelgan arizalar.",
+      empty: "Hozircha yangi so'rovlar yo'q.",
+      unreadBadge: "Yangi",
+      markRead: "O'qildi",
+      markUnread: "Yangi qilish",
+      confirmDelete: "so'rovini o'chirishni xohlaysizmi?",
+      deletedMsg: "So'rov o'chirildi",
+    },
     errors: {
       generic: "Xato yuz berdi",
       saveFailed: "Saqlashda xato",
@@ -465,6 +525,25 @@ const RU: Dictionary = {
     openSite: "Открыть сайт",
     openSlide: "Открыть слайд полностью",
   },
+  inquiry: {
+    cardTitle: "Быстрая заявка (без Telegram)",
+    cardSubtitle: "Кратко опишите задачу — отвечу по email, телефону или WhatsApp",
+    modalTitle: "Заявка на проект",
+    modalSubtitle: "Если не используете Telegram, оставьте контакты — я свяжусь с вами.",
+    nameLabel: "Ваше имя",
+    namePlaceholder: "Например: Алексей",
+    contactLabel: "Контакт (Email, телефон или WhatsApp)",
+    contactPlaceholder: "email@example.com или +7 999 123-45-67",
+    serviceLabel: "Направление",
+    serviceOther: "Другое / Общий вопрос",
+    messageLabel: "Кратко о задаче",
+    messagePlaceholder: "Что нужно сделать, желаемые сроки или бюджет...",
+    submitBtn: "Отправить заявку",
+    submittingBtn: "Отправка...",
+    successTitle: "Заявка отправлена!",
+    successDesc: "Спасибо! Я получил ваше сообщение и скоро отвечу по указанному контакту.",
+    errorMsg: "Проверьте поля и попробуйте снова.",
+  },
   admin: {
     loginTitle: "Вход в админ-панель",
     loginDesc: "Введите ADMIN_PASSWORD для продолжения.",
@@ -482,6 +561,7 @@ const RU: Dictionary = {
       marketplaces: "Биржи",
       socials: "Соцсети",
       profile: "Профиль",
+      inquiries: "Заявки",
     },
     actions: {
       addNew: "Добавить",
@@ -600,6 +680,16 @@ const RU: Dictionary = {
       updatedMsg: "Соцсеть обновлена",
       deletedMsg: "Соцсеть удалена",
     },
+    inquiries: {
+      title: "Заявки клиентов",
+      subtitle: "Обращения от клиентов через быструю форму на сайте.",
+      empty: "Пока нет входящих заявок.",
+      unreadBadge: "Новая",
+      markRead: "Прочитано",
+      markUnread: "Не прочитано",
+      confirmDelete: "— удалить эту заявку?",
+      deletedMsg: "Заявка удалена",
+    },
     errors: {
       generic: "Произошла ошибка",
       saveFailed: "Ошибка при сохранении",
@@ -640,6 +730,25 @@ const EN: Dictionary = {
     openSite: "Open site",
     openSlide: "Open full slide",
   },
+  inquiry: {
+    cardTitle: "Send a quick inquiry (No Telegram)",
+    cardSubtitle: "Describe your project briefly — I'll reply via email, phone, or WhatsApp",
+    modalTitle: "Project Inquiry",
+    modalSubtitle: "Don't use Telegram? Leave your contact details and I'll reach out promptly.",
+    nameLabel: "Your name",
+    namePlaceholder: "e.g. Alex",
+    contactLabel: "Contact (Email, phone, or WhatsApp)",
+    contactPlaceholder: "email@example.com or +1 555 123 4567",
+    serviceLabel: "Service area",
+    serviceOther: "Other / General question",
+    messageLabel: "Project details",
+    messagePlaceholder: "What would you like to build, timeline, or budget...",
+    submitBtn: "Send inquiry",
+    submittingBtn: "Sending...",
+    successTitle: "Inquiry received!",
+    successDesc: "Thank you! Your message has been saved and I'll reply to your contact soon.",
+    errorMsg: "Please check all fields and try again.",
+  },
   admin: {
     loginTitle: "Admin Sign In",
     loginDesc: "Enter ADMIN_PASSWORD to continue.",
@@ -657,6 +766,7 @@ const EN: Dictionary = {
       marketplaces: "Platforms",
       socials: "Socials",
       profile: "Profile",
+      inquiries: "Inquiries",
     },
     actions: {
       addNew: "Add new",
@@ -774,6 +884,16 @@ const EN: Dictionary = {
       savedMsg: "Social network added",
       updatedMsg: "Social network updated",
       deletedMsg: "Social network deleted",
+    },
+    inquiries: {
+      title: "Client Inquiries",
+      subtitle: "Messages submitted through the quick contact form on your site.",
+      empty: "No inquiries yet.",
+      unreadBadge: "New",
+      markRead: "Mark read",
+      markUnread: "Mark unread",
+      confirmDelete: "— delete this inquiry?",
+      deletedMsg: "Inquiry deleted",
     },
     errors: {
       generic: "An error occurred",

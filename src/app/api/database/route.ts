@@ -8,8 +8,9 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    const db = await readDb();
-    return NextResponse.json(db);
+    const { inquiries: _inquiries, ...publicDb } = await readDb();
+    void _inquiries;
+    return NextResponse.json(publicDb);
   } catch {
     return NextResponse.json({ error: "Ma'lumotlar bazasini o'qishda xato" }, { status: 500 });
   }

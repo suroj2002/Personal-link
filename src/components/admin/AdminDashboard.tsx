@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ExternalLink,
   FolderKanban,
+  Inbox,
   LogOut,
   Share2,
   User,
@@ -16,14 +17,16 @@ import {
 import { getDict, type Locale } from "@/lib/i18n";
 import type { Database } from "@/lib/types";
 import { logoutAction } from "@/app/admin/actions";
+import { LocaleProvider, useLocaleContext } from "../LocaleContext";
 import LanguageToggle from "../LanguageToggle";
 import ThemeToggle from "../ThemeToggle";
 import ProfileForm from "./ProfileForm";
 import ProjectsManager from "./ProjectsManager";
 import MarketplacesManager from "./MarketplacesManager";
 import SocialsManager from "./SocialsManager";
+import InquiriesManager from "./InquiriesManager";
 
-type Tab = "profile" | "projects" | "marketplaces" | "socials";
+type Tab = "profile" | "projects" | "marketplaces" | "socials" | "inquiries";
 
 export default function AdminDashboard({
   initialDb,
@@ -32,13 +35,30 @@ export default function AdminDashboard({
   initialDb: Database;
   locale: Locale;
 }) {
+  return (
+    <LocaleProvider initialLocale={locale}>
+      <AdminDashboardContent initialDb={initialDb} fallbackLocale={locale} />
+    </LocaleProvider>
+  );
+}
+
+function AdminDashboardContent({
+  initialDb,
+  fallbackLocale,
+}: {
+  initialDb: Database;
+  fallbackLocale: Locale;
+}) {
   const router = useRouter();
+  const locale = useLocaleContext()?.locale ?? fallbackLocale;
   const [db, setDb] = useState<Database>(initialDb);
   const [tab, setTab] = useState<Tab>("projects");
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
 
   const dict = getDict(locale);
   const t = dict.admin;
+  const inquiries = db.inquiries ?? [];
+  const unreadCount = inquiries.filter((item) => !item.read).length;
 
   const notify = useCallback((type: "ok" | "err", text: string) => {
     setToast({ type, text });
@@ -61,8 +81,15 @@ export default function AdminDashboard({
     [notify],
   );
 
-  const tabs: { id: Tab; label: string; count?: number; icon: typeof User }[] = [
+  const tabs: { id: Tab; label: string; count?: number; highlight?: boolean; icon: typeof User }[] = [
     { id: "projects", label: t.tabs.projects, count: db.projects.length, icon: FolderKanban },
+    {
+      id: "inquiries",
+      label: t.tabs.inquiries,
+      count: unreadCount > 0 ? unreadCount : inquiries.length,
+      highlight: unreadCount > 0,
+      icon: Inbox,
+    },
     { id: "marketplaces", label: t.tabs.marketplaces, count: db.marketplaces.length, icon: Briefcase },
     { id: "socials", label: t.tabs.socials, count: db.socials.length, icon: Share2 },
     { id: "profile", label: t.tabs.profile, icon: User },
@@ -110,7 +137,7 @@ export default function AdminDashboard({
           </div>
         </div>
 
-        {/* Bo'limlar (4 ta tab) */}
+        {/* Bo'limlar */}
         <nav aria-label={t.panelTitle} className="mx-auto max-w-4xl px-4 sm:px-6">
           <div className="flex gap-1 overflow-x-auto pb-2.5">
             {tabs.map((item) => {
@@ -132,7 +159,11 @@ export default function AdminDashboard({
                   {item.count !== undefined && (
                     <span
                       className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold ${
-                        active ? "bg-background/20 text-background" : "bg-card text-muted"
+                        item.highlight && !active
+                          ? "bg-sky-500 text-white"
+                          : active
+                            ? "bg-background/20 text-background"
+                            : "bg-card text-muted"
                       }`}
                     >
                       {item.count}
@@ -160,6 +191,14 @@ export default function AdminDashboard({
           <ProjectsManager
             projects={db.projects}
             locale={locale}
+            dict={t}
+            onSaved={handleSaved}
+            onError={handleError}
+          />
+        )}
+        {tab === "inquiries" && (
+          <InquiriesManager
+            items={inquiries}
             dict={t}
             onSaved={handleSaved}
             onError={handleError}

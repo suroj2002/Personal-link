@@ -76,10 +76,10 @@ export default function ShareButton({ siteUrl, name, role, labels }: ShareButton
       <button
         type="button"
         onClick={handleOpen}
-        className="flex h-10 items-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-3.5 text-sm font-medium text-zinc-900 shadow-sm backdrop-blur transition-all duration-200 hover:border-zinc-400 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800 sm:px-4"
+        className="flex h-10 items-center justify-center gap-2 rounded-full border border-zinc-200 bg-white/90 px-3.5 text-sm font-medium text-zinc-900 shadow-sm backdrop-blur transition-all duration-200 hover:border-zinc-400 active:scale-95 dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100 dark:hover:border-zinc-500 dark:hover:bg-zinc-800 sm:min-w-[146px] sm:px-4"
       >
-        <Share2 className="size-4" aria-hidden="true" />
-        <span className="hidden sm:inline">{labels.share}</span>
+        <Share2 className="size-4 shrink-0" aria-hidden="true" />
+        <span className="hidden whitespace-nowrap sm:inline">{labels.share}</span>
       </button>
 
       {open && (

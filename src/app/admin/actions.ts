@@ -352,3 +352,32 @@ export async function deleteSocialAction(id: string): Promise<ActionResult> {
     return { ok: false, error: err instanceof Error ? err.message : "Error" };
   }
 }
+
+/* ---------------- Mijoz so'rovlari (Arizalar) ---------------- */
+
+export async function markInquiryReadAction(id: string, read = true): Promise<ActionResult> {
+  try {
+    await ensureAdmin();
+    const db = await updateDb((draft) => {
+      const target = (draft.inquiries ?? []).find((item) => item.id === id);
+      if (target) target.read = read;
+    });
+    revalidatePath("/admin");
+    return { ok: true, db };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Error" };
+  }
+}
+
+export async function deleteInquiryAction(id: string): Promise<ActionResult> {
+  try {
+    await ensureAdmin();
+    const db = await updateDb((draft) => {
+      draft.inquiries = (draft.inquiries ?? []).filter((item) => item.id !== id);
+    });
+    revalidatePath("/admin");
+    return { ok: true, db };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Error" };
+  }
+}

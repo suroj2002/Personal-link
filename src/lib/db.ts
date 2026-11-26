@@ -2,7 +2,7 @@ import fsSync, { promises as fs } from "fs";
 import path from "path";
 import { cache } from "react";
 import { normalizeText, type LocalizedText, type TextValue } from "./i18n";
-import type { Database, ProjectPricing } from "./types";
+import type { Database, InquiryItem, ProjectPricing } from "./types";
 
 /**
  * Lokal / Railway Volume JSON "ma'lumotlar bazasi" bilan ishlash.
@@ -64,6 +64,7 @@ interface RawDatabase {
     pricing?: Partial<ProjectPricing>;
     showcaseItems?: RawShowcaseItem[];
   }[];
+  inquiries?: InquiryItem[];
 }
 
 function hasAnyLocalized(val: LocalizedText): boolean {
@@ -125,6 +126,7 @@ function normalizeDatabase(raw: RawDatabase): Database {
         }),
       };
     }),
+    inquiries: Array.isArray(raw.inquiries) ? raw.inquiries : [],
   };
 }
 

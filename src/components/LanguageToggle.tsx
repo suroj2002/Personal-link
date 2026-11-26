@@ -3,24 +3,32 @@
 import { useEffect, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LOCALES, type Locale } from "@/lib/i18n";
+import { useLocaleContext } from "./LocaleContext";
 
 /**
  * Til almashtirgich (UZ / RU / EN).
- * Optimistik holat va useTransition bilan darhol javob beradi, qotib qolmaydi.
+ * LocaleProvider ichida bo'lsa matnlarni 0ms kechikishsiz darhol almashtiradi.
  */
 export default function LanguageToggle({ locale }: { locale: Locale }) {
+  const ctx = useLocaleContext();
   const router = useRouter();
   const pathname = usePathname();
-  const [activeLocale, setActiveLocale] = useState<Locale>(locale);
+  const [fallbackLocale, setFallbackLocale] = useState<Locale>(locale);
   const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
-    setActiveLocale(locale);
+    setFallbackLocale(locale);
   }, [locale]);
+
+  const activeLocale = ctx ? ctx.locale : fallbackLocale;
 
   const select = (next: Locale) => {
     if (next === activeLocale) return;
-    setActiveLocale(next);
+    if (ctx) {
+      ctx.setLocale(next);
+      return;
+    }
+    setFallbackLocale(next);
     document.cookie = `locale=${next}; path=/; max-age=31536000; samesite=lax`;
     startTransition(() => {
       if (typeof window !== "undefined" && window.location.search.includes("lang=")) {
