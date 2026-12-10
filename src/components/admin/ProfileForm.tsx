@@ -140,7 +140,7 @@ export default function ProfileForm({ profile, locale, dict, onSaved, onError }:
               id="p-site"
               value={form.siteUrl}
               onChange={(e) => setForm({ ...form, siteUrl: e.target.value })}
-              placeholder="https://suroj.up.railway.app"
+              placeholder="https://suroj-dev.netlify.app"
               className={inputCls}
             />
           </div>

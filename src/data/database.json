@@ -23,7 +23,7 @@
       "ru": "Открыт для заказов",
       "en": "Available for hire"
     },
-    "siteUrl": "https://suroj.up.railway.app",
+    "siteUrl": "https://suroj-dev.netlify.app",
     "techStack": [
       "Python",
       "n8n",

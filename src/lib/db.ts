@@ -1,16 +1,32 @@
 import fsSync, { promises as fs } from "fs";
 import path from "path";
 import { cache } from "react";
+import { getStore } from "@netlify/blobs";
 import { normalizeText, type LocalizedText, type TextValue } from "./i18n";
 import type { Database, InquiryItem, ProjectPricing } from "./types";
 
 /**
- * Lokal / Railway Volume JSON "ma'lumotlar bazasi" bilan ishlash.
- * Railway'da /data Volume ulangan bo'lsa, ma'lumotlar /data/database.json da saqlanadi
- * (redeploy paytida o'chib ketmaydi). Aks holda src/data/database.json ishlatiladi.
+ * Lokal / Railway Volume JSON va Netlify Blobs "ma'lumotlar bazasi" bilan ishlash.
+ * - Netlify muhitida (NETLIFY_BLOBS_CONTEXT mavjud bo'lganda) ma'lumotlar Netlify Blobs da saqlanadi.
+ * - Railway'da /data Volume ulangan bo'lsa, /data/database.json da saqlanadi.
+ * - Aks holda lokal src/data/database.json ishlatiladi.
  */
 
 const SEED_PATH = path.join(process.cwd(), "src", "data", "database.json");
+const BLOB_KEY = "database";
+
+function hasNetlifyBlobs(): boolean {
+  return Boolean(
+    (globalThis as { netlifyBlobsContext?: unknown }).netlifyBlobsContext ||
+      process.env.NETLIFY_BLOBS_CONTEXT,
+  );
+}
+
+function getBlobsStore() {
+  const ctx = process.env.CONTEXT;
+  const name = ctx && ctx !== "production" ? "link-hub-data-preview" : "link-hub-data";
+  return getStore({ name, consistency: "strong" });
+}
 
 function resolveDbPath(): string {
   if (process.env.DATABASE_FILE) return process.env.DATABASE_FILE;
@@ -130,15 +146,30 @@ function normalizeDatabase(raw: RawDatabase): Database {
   };
 }
 
-async function readDbFromDisk(): Promise<Database> {
+async function readSeedDb(): Promise<Database> {
+  const seedRaw = await fs.readFile(SEED_PATH, "utf-8");
+  return normalizeDatabase(JSON.parse(seedRaw) as RawDatabase);
+}
+
+async function readDbFromStorage(): Promise<Database> {
+  if (hasNetlifyBlobs()) {
+    const store = getBlobsStore();
+    const existing = (await store.get(BLOB_KEY, { type: "json" })) as RawDatabase | null;
+    if (existing) {
+      return normalizeDatabase(existing);
+    }
+    const seed = await readSeedDb();
+    await store.setJSON(BLOB_KEY, seed, { onlyIfNew: true });
+    return seed;
+  }
+
   try {
     const raw = await fs.readFile(DB_PATH, "utf-8");
     return normalizeDatabase(JSON.parse(raw) as RawDatabase);
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
     if (code === "ENOENT" && DB_PATH !== SEED_PATH) {
-      const seedRaw = await fs.readFile(SEED_PATH, "utf-8");
-      const db = normalizeDatabase(JSON.parse(seedRaw) as RawDatabase);
+      const db = await readSeedDb();
       await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
       await fs.writeFile(DB_PATH, JSON.stringify(db, null, 2) + "\n", "utf-8");
       return db;
@@ -149,9 +180,9 @@ async function readDbFromDisk(): Promise<Database> {
 
 /**
  * Bazani o'qish — bitta HTTP so'rov ichida (layout + metadata + page)
- * faqat 1 marta diskdan o'qilishi uchun React.cache bilan o'ralgan.
+ * faqat 1 marta o'qilishi uchun React.cache bilan o'ralgan.
  */
-export const readDb = cache(readDbFromDisk);
+export const readDb = cache(readDbFromStorage);
 
 /**
  * Bir vaqtda kelgan yozish so'rovlari bir-birini buzmasligi uchun
@@ -161,12 +192,16 @@ let queue: Promise<unknown> = Promise.resolve();
 
 /**
  * Bazani o'zgartirish: joriy holatni oladi, mutator funksiyani qo'llaydi va saqlaydi.
- * Fayl avval vaqtinchalik faylga yoziladi, so'ng almashtiriladi (atomik yozish).
+ * Netlify'da Blobs store ga, lokal/Railway'da esa atomik tarzda diskka yoziladi.
  */
 export function updateDb(mutator: (db: Database) => void | Promise<void>): Promise<Database> {
   const task = queue.then(async () => {
-    const db = await readDbFromDisk();
+    const db = await readDbFromStorage();
     await mutator(db);
+    if (hasNetlifyBlobs()) {
+      await getBlobsStore().setJSON(BLOB_KEY, db);
+      return db;
+    }
     await fs.mkdir(path.dirname(DB_PATH), { recursive: true });
     const tmp = `${DB_PATH}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(db, null, 2) + "\n", "utf-8");
