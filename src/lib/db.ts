@@ -28,6 +28,15 @@ function getBlobsStore() {
   return getStore({ name, consistency: "strong" });
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms),
+    ),
+  ]);
+}
+
 function resolveDbPath(): string {
   if (process.env.DATABASE_FILE) return process.env.DATABASE_FILE;
   if (fsSync.existsSync("/data")) return "/data/database.json";
@@ -153,14 +162,23 @@ async function readSeedDb(): Promise<Database> {
 
 async function readDbFromStorage(): Promise<Database> {
   if (hasNetlifyBlobs()) {
-    const store = getBlobsStore();
-    const existing = (await store.get(BLOB_KEY, { type: "json" })) as RawDatabase | null;
-    if (existing) {
-      return normalizeDatabase(existing);
+    try {
+      const store = getBlobsStore();
+      const existing = (await withTimeout(
+        store.get(BLOB_KEY, { type: "json" }),
+        6000,
+        "blobs.get",
+      )) as RawDatabase | null;
+      if (existing) {
+        return normalizeDatabase(existing);
+      }
+      const seed = await readSeedDb();
+      await withTimeout(store.setJSON(BLOB_KEY, seed, { onlyIfNew: true }), 6000, "blobs.setJSON");
+      return seed;
+    } catch (err) {
+      console.error("[db] Netlify Blobs fallback to seed:", err);
+      return readSeedDb();
     }
-    const seed = await readSeedDb();
-    await store.setJSON(BLOB_KEY, seed, { onlyIfNew: true });
-    return seed;
   }
 
   try {
